@@ -129,11 +129,18 @@ test("as correções de navegação, galeria, zoom e WhatsApp permanecem no cód
   assert.match(styles, /@media\s*\(max-width:\s*640px\)[\s\S]*\.grid[\s\S]*grid-template-columns:\s*1fr/, "no celular deve haver um produto por linha");
 });
 
-test("não há selo de promoção reintroduzido no catálogo", () => {
-  const sourceFiles = ["index.html", "app.js", "products.js", ...fs.readdirSync(path.join(ROOT, "categoria")).map((name) => `categoria/${name}/index.html`)].filter(exists);
-  const occurrences = sourceFiles.flatMap((file) => {
-    const matches = read(file).match(/promoção/gi) || [];
-    return matches.map(() => file);
-  });
-  assert.deepEqual(occurrences, []);
+test("a promoção da Bermuda mantém selo e preço de/por", () => {
+  const products = loadProducts();
+  const bermuda = products.find((product) => product.name === "Bermuda de Academia");
+  assert.ok(bermuda);
+  assert.equal(bermuda.badge, "Promoção");
+  assert.equal(bermuda.oldPrice, "R$ 60,00");
+  assert.equal(bermuda.price, "R$ 30,00");
+
+  const category = read("categoria/bermudas/index.html");
+  const product = read("produto/bermuda-de-academia-bermuda-academia-bolso-celular/index.html");
+  assert.match(category, /Promoção/);
+  assert.match(category, /R\$ 60,00.*R\$ 30,00/);
+  assert.match(product, /Promoção/);
+  assert.match(product, /R\$ 60,00.*R\$ 30,00/);
 });
