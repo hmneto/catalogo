@@ -26,24 +26,44 @@ let currentList = [...products];
 let currentIndex = 0;
 let currentImageIndex = 0;
 let historySyncing = false;
+const defaultPageTitle = document.title;
+const defaultMetaDescription = document.querySelector('meta[name="description"]');
+const defaultOgTitle = document.querySelector('meta[property="og:title"]');
+const defaultOgDescription = document.querySelector('meta[property="og:description"]');
+const defaultOgUrl = document.querySelector('meta[property="og:url"]');
+const defaultOgImage = document.querySelector('meta[property="og:image"]');
 
 function getSaleType(p) {
   return p.saleType || "resale";
 }
 
 function getProductId(p) {
-  return (p.id || p.file || p.name)
+  const name = (p.slug || p.name || "produto")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/gi, "-")
+    .replace(/^-|-$/g, "")
+    .toLowerCase();
+  const file = (p.file || "produto")
     .replace(/\.[^.]+$/, "")
     .replace(/[^a-z0-9]+/gi, "-")
     .replace(/^-|-$/g, "")
     .toLowerCase();
+  return `${name}-${file}`;
 }
 
 function getProductUrl(p) {
   const url = new URL(window.location.href);
   url.search = "";
   url.hash = "";
-  url.searchParams.set("produto", getProductId(p));
+  url.pathname = `/produto/${getProductId(p)}/`;
+  return url.toString();
+}
+
+function getCategoryUrl(tag) {
+  const url = new URL(window.location.href);
+  url.search = "";
+  url.hash = "";
+  url.pathname = `/categoria/${tag}/`;
   return url.toString();
 }
 
@@ -51,7 +71,53 @@ function findProductById(id) {
   return products.find(p => getProductId(p) === id);
 }
 
+function buildWhatsAppMessage(p) {
+  const variations = [];
+  if (p.color) variations.push(`cor: ${p.color}`);
+  if (Array.isArray(p.sizes) && p.sizes.length) variations.push(`tamanhos: ${p.sizes.join(", ")}`);
+  if (p.size) variations.push(`tamanho: ${p.size}`);
+  const variationText = variations.length ? ` | ${variations.join("; ")}` : "";
+  return encodeURIComponent(`Olá! Tenho interesse na "${p.name}" (${p.price})${variationText}.`);
+}
+
+function getStatusLabel(status) {
+  if (status === "reserved") return "Reservado";
+  if (status === "sold") return "Vendido";
+  return "";
+}
+
+function getBadgeMarkup(p) {
+  return [p.badge, getStatusLabel(p.status)]
+    .filter(Boolean)
+    .map(label => `<span class="badge">${label}</span>`)
+    .join("");
+}
+
+function updateShareMeta(p) {
+  if (!p) return;
+  const title = `${p.name} | Cabide da Moda`;
+  const description = `${p.desc} ${p.price}. Atendimento na Região Metropolitana de BH pelo WhatsApp.`;
+  document.title = title;
+  if (defaultMetaDescription) defaultMetaDescription.content = description;
+  if (defaultOgTitle) defaultOgTitle.content = title;
+  if (defaultOgDescription) defaultOgDescription.content = description;
+  if (defaultOgUrl) defaultOgUrl.content = getProductUrl(p);
+  if (defaultOgImage) defaultOgImage.content = new URL(p.cover || p.file, window.location.href).toString();
+}
+
+function restoreShareMeta() {
+  document.title = defaultPageTitle;
+  if (defaultMetaDescription) defaultMetaDescription.content = "Bolsas, roupas e acessórios em Belo Horizonte. Veja preços, fotos e fale pelo WhatsApp.";
+  if (defaultOgTitle) defaultOgTitle.content = "Cabide da Moda | Bolsas, roupas e acessórios";
+  if (defaultOgDescription) defaultOgDescription.content = "Produtos para revenda e peças únicas na Região Metropolitana de BH.";
+  if (defaultOgUrl) defaultOgUrl.content = "https://cabidedamoda.com.br/";
+  if (defaultOgImage) defaultOgImage.content = "https://cabidedamoda.com.br/09.jpeg";
+}
+
 function priceMarkup(p) {
+  if (p.oldPrice) {
+    return `<del>${p.oldPrice}</del><span class="price-current">${p.price}</span>`;
+  }
   if (Object.prototype.hasOwnProperty.call(p, "priceNote")) {
     return `${p.price}${p.priceNote ? `<small>${p.priceNote}</small>` : ""}`;
   }
@@ -112,8 +178,9 @@ function render(list) {
   list.forEach((p, index) => {
     const card = document.createElement("article");
     card.className = "card";
-    const badge = p.badge ? `<span class="badge">${p.badge}</span>` : "";
-    const msg = encodeURIComponent(`Olá! Tenho interesse na "${p.name}" (${p.price}).`);
+    card.dataset.productId = getProductId(p);
+    const badge = getBadgeMarkup(p);
+    const msg = buildWhatsAppMessage(p);
     const saleTypeLabel = getSaleType(p) === "unique" ? "Peça única" : "Para revenda";
 
     card.innerHTML = `
@@ -144,18 +211,26 @@ function render(list) {
   });
 }
 
-filters.addEventListener("click", (e) => {
-  const btn = e.target.closest("button");
-  if (!btn) return;
-  filters.querySelectorAll("button").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  const f = btn.dataset.filter;
+function applyFilter(f, updateUrl = true) {
+  const btn = filters.querySelector(`[data-filter="${f}"]`) || filters.querySelector('[data-filter="all"]');
+  filters.querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
   const list = f === "all"
     ? products
     : f === "resale" || f === "unique"
       ? products.filter(p => getSaleType(p) === f)
       : products.filter(p => p.tag === f);
   render(list);
+  if (updateUrl && history.replaceState) {
+    const url = new URL(window.location.href);
+    url.search = f === "all" ? "" : `?categoria=${encodeURIComponent(f)}`;
+    url.hash = "";
+    history.replaceState(null, "", url);
+  }
+}
+
+filters.addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (btn) applyFilter(btn.dataset.filter);
 });
 
 /* ─────────────────────────────────────────────
@@ -172,17 +247,19 @@ function updateDetailContent() {
   detailDesc.textContent = p.desc;
   detailPrice.innerHTML = priceMarkup(p);
 
-  if (p.badge) {
-    detailBadge.textContent = p.badge;
+  const detailBadgeText = [p.badge, getStatusLabel(p.status)].filter(Boolean).join(" · ");
+  if (detailBadgeText) {
+    detailBadge.textContent = detailBadgeText;
     detailBadge.style.display = "inline-block";
   } else {
     detailBadge.style.display = "none";
   }
 
-  const msg = encodeURIComponent(`Olá! Tenho interesse na "${p.name}" (${p.price}).`);
+  const msg = buildWhatsAppMessage(p);
   detailBuyBtn.href = `https://wa.me/${whatsNumber}?text=${msg}`;
   detailShareBtn.dataset.productId = getProductId(p);
   detailShareStatus.textContent = "";
+  updateShareMeta(p);
 
   detailContent.scrollTop = 0;
 }
@@ -200,6 +277,7 @@ function openDetailModal(index, syncUrl = true) {
 function closeDetailModal(fromHistory) {
   detailModal.classList.remove("open");
   document.body.classList.remove("modal-open");
+  restoreShareMeta();
   if (!fromHistory && history.state && history.state.view === "detail") {
     historySyncing = true;
     try { history.back(); } catch (err) {}
@@ -598,7 +676,12 @@ document.addEventListener("keydown", (e) => {
 
 render(products);
 
-const productFromUrl = new URLSearchParams(window.location.search).get("produto");
+const initialUrl = new URL(window.location.href);
+const categoryFromUrl = initialUrl.searchParams.get("categoria");
+if (categoryFromUrl) applyFilter(categoryFromUrl, false);
+
+const pathProductMatch = initialUrl.pathname.match(/^\/produto\/([^/]+)\/?$/);
+const productFromUrl = initialUrl.searchParams.get("produto") || (pathProductMatch && pathProductMatch[1]);
 if (productFromUrl) {
   const product = findProductById(productFromUrl);
   if (product) {
