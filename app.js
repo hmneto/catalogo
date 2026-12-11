@@ -16,6 +16,7 @@ const detailShareBtn = document.getElementById("detailShareBtn");
 const detailShareStatus = document.getElementById("detailShareStatus");
 const btnPrev = document.querySelector(".detail-modal__nav.prev");
 const btnNext = document.querySelector(".detail-modal__nav.next");
+const detailBuyMarkup = detailBuyBtn ? detailBuyBtn.innerHTML : "";
 
 const appScript = document.querySelector('script[src*="app.js"]');
 const assetBaseUrl = new URL("./", appScript ? appScript.src : window.location.href);
@@ -94,11 +95,14 @@ function getStatusLabel(status) {
   return "";
 }
 
+function isUnavailable(p) {
+  return p.status === "reserved" || p.status === "sold";
+}
+
 function getBadgeMarkup(p) {
-  return [p.badge, getStatusLabel(p.status)]
-    .filter(Boolean)
-    .map(label => `<span class="badge">${label}</span>`)
-    .join("");
+  const badge = p.badge ? `<span class="badge">${p.badge}</span>` : "";
+  const status = getStatusLabel(p.status);
+  return `${badge}${status ? `<span class="badge badge--status badge--${p.status}">${status}</span>` : ""}`;
 }
 
 function updateShareMeta(p) {
@@ -124,7 +128,7 @@ function restoreShareMeta() {
 
 function priceMarkup(p) {
   if (p.oldPrice) {
-    return `<del>${p.oldPrice}</del><span class="price-current">${p.price}</span>`;
+    return `<span class="price-label">De</span><del>${p.oldPrice}</del><span class="price-label">Por</span><span class="price-current">${p.price}</span>`;
   }
   if (Object.prototype.hasOwnProperty.call(p, "priceNote")) {
     return `${p.price}${p.priceNote ? `<small>${p.priceNote}</small>` : ""}`;
@@ -210,6 +214,17 @@ function render(list) {
       </div>
     `;
 
+    if (isUnavailable(p)) {
+      const buy = card.querySelector(".btn-whats");
+      if (buy) {
+        const state = document.createElement("span");
+        state.className = `availability-state ${p.status}`;
+        state.textContent = getStatusLabel(p.status);
+        state.setAttribute("aria-label", `Produto ${getStatusLabel(p.status).toLowerCase()}`);
+        buy.replaceWith(state);
+      }
+    }
+
     card.addEventListener("click", (e) => {
       if (e.target.closest(".btn-whats")) return;
       openDetailModal(index);
@@ -264,7 +279,11 @@ function updateDetailContent() {
   }
 
   const msg = buildWhatsAppMessage(p);
-  detailBuyBtn.href = `https://wa.me/${whatsNumber}?text=${msg}`;
+  const unavailable = isUnavailable(p);
+  detailBuyBtn.classList.toggle("is-unavailable", unavailable);
+  detailBuyBtn.setAttribute("aria-disabled", unavailable ? "true" : "false");
+  detailBuyBtn.href = unavailable ? "#" : `https://wa.me/${whatsNumber}?text=${msg}`;
+  detailBuyBtn.innerHTML = unavailable ? `<span>${getStatusLabel(p.status)}</span>` : detailBuyMarkup;
   detailShareBtn.dataset.productId = getProductId(p);
   detailShareStatus.textContent = "";
   updateShareMeta(p);
@@ -320,6 +339,10 @@ detailShareBtn.addEventListener("click", async () => {
   } catch (err) {
     if (err && err.name !== "AbortError") detailShareStatus.textContent = "Não foi possível copiar agora.";
   }
+});
+
+detailBuyBtn.addEventListener("click", (e) => {
+  if (detailBuyBtn.classList.contains("is-unavailable")) e.preventDefault();
 });
 
 btnPrev.addEventListener("click", (e) => { e.stopPropagation(); navigateDetail(-1); });

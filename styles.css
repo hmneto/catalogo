@@ -194,6 +194,7 @@ nav a:hover { color: var(--accent); }
     scrollbar-width: none;
     padding-left: var(--pad-x);
     padding-right: var(--pad-x);
+    overscroll-behavior-x: contain;
   }
 
   .filters::-webkit-scrollbar { display: none; }
@@ -216,6 +217,7 @@ nav a:hover { color: var(--accent); }
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+    padding-bottom: max(116px, calc(100px + env(safe-area-inset-bottom)));
     padding-top: 14px;
   }
 
@@ -282,6 +284,10 @@ nav a:hover { color: var(--accent); }
   z-index: 2;
 }
 
+.badge--status { top: 42px; }
+.badge--reserved { background: #8a6a2f; }
+.badge--sold { background: #6f6f6f; }
+
 .card__body {
   padding: clamp(12px, 2.5vw, 18px);
   display: flex;
@@ -342,6 +348,16 @@ nav a:hover { color: var(--accent); }
   text-decoration-thickness: 1px;
 }
 
+.price-label {
+  display: inline-block;
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 0.7em;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 .price-current { display: block; }
 
 .price small {
@@ -371,6 +387,27 @@ nav a:hover { color: var(--accent); }
 }
 
 .btn-whats:hover { background: #1ebe5b; }
+
+.btn-whats.is-unavailable {
+  background: #a5a5a5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.availability-state {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.availability-state.reserved { background: #8a6a2f; }
+.availability-state.sold { background: #6f6f6f; }
 
 .btn-whats svg { width: 14px; height: 14px; flex-shrink: 0; }
 
