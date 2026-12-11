@@ -12,6 +12,8 @@ const detailBadge = document.getElementById("detailBadge");
 const detailImageWrapper = document.getElementById("detailImageWrapper");
 const detailGallery = document.getElementById("detailGallery");
 const detailContent = document.getElementById("detailContent");
+const detailShareBtn = document.getElementById("detailShareBtn");
+const detailShareStatus = document.getElementById("detailShareStatus");
 const btnPrev = document.querySelector(".detail-modal__nav.prev");
 const btnNext = document.querySelector(".detail-modal__nav.next");
 
@@ -24,6 +26,30 @@ let currentList = [...products];
 let currentIndex = 0;
 let currentImageIndex = 0;
 let historySyncing = false;
+
+function getSaleType(p) {
+  return p.saleType || "resale";
+}
+
+function getProductId(p) {
+  return (p.id || p.file || p.name)
+    .replace(/\.[^.]+$/, "")
+    .replace(/[^a-z0-9]+/gi, "-")
+    .replace(/^-|-$/g, "")
+    .toLowerCase();
+}
+
+function getProductUrl(p) {
+  const url = new URL(window.location.href);
+  url.search = "";
+  url.hash = "";
+  url.searchParams.set("produto", getProductId(p));
+  return url.toString();
+}
+
+function findProductById(id) {
+  return products.find(p => getProductId(p) === id);
+}
 
 function priceMarkup(p) {
   if (Object.prototype.hasOwnProperty.call(p, "priceNote")) {
@@ -88,6 +114,7 @@ function render(list) {
     card.className = "card";
     const badge = p.badge ? `<span class="badge">${p.badge}</span>` : "";
     const msg = encodeURIComponent(`Olá! Tenho interesse na "${p.name}" (${p.price}).`);
+    const saleTypeLabel = getSaleType(p) === "unique" ? "Peça única" : "Para revenda";
 
     card.innerHTML = `
       <div class="card__image">
@@ -97,6 +124,7 @@ function render(list) {
       <div class="card__body">
         <h3 class="card__title">${p.name}</h3>
         <p class="card__desc">${p.desc}</p>
+        <span class="sale-type ${getSaleType(p)}">${saleTypeLabel}</span>
         <div class="card__footer">
           <div class="price">${priceMarkup(p)}</div>
           <a class="btn-whats" href="https://wa.me/${whatsNumber}?text=${msg}" target="_blank" rel="noopener">
@@ -122,7 +150,12 @@ filters.addEventListener("click", (e) => {
   filters.querySelectorAll("button").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
   const f = btn.dataset.filter;
-  render(f === "all" ? products : products.filter(p => p.tag === f));
+  const list = f === "all"
+    ? products
+    : f === "resale" || f === "unique"
+      ? products.filter(p => getSaleType(p) === f)
+      : products.filter(p => p.tag === f);
+  render(list);
 });
 
 /* ─────────────────────────────────────────────
@@ -148,16 +181,20 @@ function updateDetailContent() {
 
   const msg = encodeURIComponent(`Olá! Tenho interesse na "${p.name}" (${p.price}).`);
   detailBuyBtn.href = `https://wa.me/${whatsNumber}?text=${msg}`;
+  detailShareBtn.dataset.productId = getProductId(p);
+  detailShareStatus.textContent = "";
 
   detailContent.scrollTop = 0;
 }
 
-function openDetailModal(index) {
+function openDetailModal(index, syncUrl = true) {
   currentIndex = index;
   updateDetailContent();
   detailModal.classList.add("open");
   document.body.classList.add("modal-open");
-  try { history.pushState({ view: "detail" }, ""); } catch (err) {}
+  if (syncUrl) {
+    try { history.pushState({ view: "detail", productId: getProductId(currentList[index]) }, "", getProductUrl(currentList[index])); } catch (err) {}
+  }
 }
 
 function closeDetailModal(fromHistory) {
@@ -178,6 +215,25 @@ function navigateDetail(dir) {
 document.querySelector(".detail-modal__close").addEventListener("click", () => closeDetailModal(false));
 detailModal.addEventListener("click", (e) => {
   if (e.target === detailModal) closeDetailModal(false);
+});
+
+detailShareBtn.addEventListener("click", async () => {
+  const p = currentList[currentIndex];
+  if (!p) return;
+  const url = getProductUrl(p);
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: p.name, text: `Confira: ${p.name}`, url });
+      detailShareStatus.textContent = "Link pronto para compartilhar.";
+    } else if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(url);
+      detailShareStatus.textContent = "Link copiado.";
+    } else {
+      window.prompt("Copie o link desta peça:", url);
+    }
+  } catch (err) {
+    if (err && err.name !== "AbortError") detailShareStatus.textContent = "Não foi possível copiar agora.";
+  }
 });
 
 btnPrev.addEventListener("click", (e) => { e.stopPropagation(); navigateDetail(-1); });
@@ -541,3 +597,12 @@ document.addEventListener("keydown", (e) => {
 });
 
 render(products);
+
+const productFromUrl = new URLSearchParams(window.location.search).get("produto");
+if (productFromUrl) {
+  const product = findProductById(productFromUrl);
+  if (product) {
+    currentList = products;
+    openDetailModal(products.indexOf(product), false);
+  }
+}

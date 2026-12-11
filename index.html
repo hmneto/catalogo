@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="format-detection" content="telephone=no" />
 <title>Catálogo - Cabide da Moda</title>
-<link rel="stylesheet" href="styles.css?v=1.4" />
+<link rel="stylesheet" href="styles.css?v=1.5" />
 </head>
 <body id="topo">
 <header>
@@ -15,18 +15,25 @@
   </div>
   <nav>
     <a href="#topo" id="nav-catalogo">Catálogo</a>
-    <a href="#sobre">Sobre</a>
+    <a href="#sobre">Como comprar</a>
     <a href="#contato">Contato</a>
   </nav>
 </header>
 
 <section class="hero" id="catalogo">
-  <h1>Nossa <em>Coleção</em> Exclusiva</h1>
-  <p>Peças selecionadas com muito carinho para você. Encontre o look perfeito para cada ocasião.</p>
+  <h1>Bolsas, acessórios e <em>peças únicas</em></h1>
+  <p>Encontre produtos para revenda e regatas de peça única. Atendimento na Região Metropolitana de BH pelo WhatsApp.</p>
+  <div class="hero-points" aria-label="Informações do catálogo">
+    <span>Preço visível</span>
+    <span>Fotos adicionais</span>
+    <span>Atendimento direto</span>
+  </div>
 </section>
 
 <div class="filters" id="filters">
   <button class="active" data-filter="all">Todas</button>
+  <button data-filter="resale">Para revenda</button>
+  <button data-filter="unique">Peças únicas</button>
   <button data-filter="bolsa">Bolsas</button>
   <button data-filter="mochila">Mochilas</button>
   <button data-filter="brinco">Brincos</button>
@@ -36,7 +43,32 @@
   <button data-filter="regata">Regatas</button>
 </div>
 
-<main class="grid" id="grid" aria-label="Catálogo de bolsas"></main>
+<main class="grid" id="grid" aria-label="Catálogo de produtos"></main>
+
+<section class="about" id="sobre">
+  <div class="about__intro">
+    <span class="eyebrow">Compra simples</span>
+    <h2>Escolha a peça e fale com a gente</h2>
+    <p>Abra o anúncio para ver as fotos adicionais e chame no WhatsApp para confirmar os detalhes antes de comprar.</p>
+  </div>
+  <div class="about__grid">
+    <article class="about__card">
+      <span class="about__number">01</span>
+      <h3>Escolha seu produto</h3>
+      <p>Use os filtros para encontrar itens para revenda ou peças únicas.</p>
+    </article>
+    <article class="about__card">
+      <span class="about__number">02</span>
+      <h3>Veja as fotos</h3>
+      <p>Cada anúncio pode ter fotos adicionais para ajudar na escolha.</p>
+    </article>
+    <article class="about__card">
+      <span class="about__number">03</span>
+      <h3>Confirme pelo WhatsApp</h3>
+      <p>Medidas, material, disponibilidade, entrega e pagamento são confirmados no atendimento.</p>
+    </article>
+  </div>
+</section>
 
 <footer id="contato">
   <p>Feito com 💛 &mdash; <strong>Cabide da Moda</strong> &copy; <span id="year"></span></p>
@@ -66,11 +98,13 @@
         <p class="detail-modal__desc" id="detailDesc"></p>
         <div class="detail-modal__price-box">
           <div class="detail-modal__price" id="detailPrice"></div>
+          <button class="btn-share" id="detailShareBtn" type="button">Copiar link da peça</button>
           <a class="btn-whats detail-modal__buy" id="detailBuyBtn" href="#" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
             Comprar via WhatsApp
           </a>
         </div>
+        <span class="share-status" id="detailShareStatus" aria-live="polite"></span>
       </div>
     </div>
   </div>
@@ -82,8 +116,8 @@
   <img src="" alt="Imagem ampliada" />
 </div>
 
-<script src="products.js?v=1.3"></script>
-<script src="app.js?v=1.2"></script>
+<script src="products.js?v=1.4"></script>
+<script src="app.js?v=1.3"></script>
 </body>
 
 </html>
