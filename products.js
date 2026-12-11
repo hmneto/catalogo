@@ -15,7 +15,7 @@ const products = [
   { file: "30.png", name: "Bolsa Transversal Taupe para Celular", desc: "Modelo compacto vertical com bolso frontal e alça ajustável, metais dourados.", price: "R$ 45,00", tag: "bolsa" },
   { file: "31.png", name: "Bolsa Transversal Rosa Nude para Celular", desc: "Design delicado em couro texturizado, com fecho dourado e alça regulável.", price: "R$ 45,00", tag: "bolsa" },
   { file: "02.png", name: "Bolsa Câmera com Franja", desc: "Estilo clássico e detalhe em couro.", price: "R$ 59,00", tag: "bolsa" },
-  { file: "03.png", name: "Bolsa Perfurada Caramelo", desc: "Textura vazada e metais prateados.", price: "R$ 38,00", tag: "bolsa", badge: "Promoção" },
+  { file: "03.png", name: "Bolsa Perfurada Caramelo", desc: "Textura vazada e metais prateados.", price: "R$ 38,00", tag: "bolsa" },
   { file: "27.png", name: "Bolsa Transversal Preta Perfurada", desc: "Acabamento perfurado, dois zíperes frontais e metais dourados.", price: "R$ 38,00", tag: "bolsa" },
   { file: "28.png", name: "Bolsa Transversal Bege Perfurada", desc: "Três compartimentos com zíper, detalhe vazado frontal e alça ajustável.", price: "R$ 38,00", tag: "bolsa" },
   { file: "05.jpeg", name: "Bolsa Estruturada Off-White", desc: "Alças contrastantes e pingente exclusivo.", price: "R$ 99,00", tag: "bolsa" },
@@ -50,7 +50,7 @@ const products = [
   { file: "camiseta-chumbo.jpeg", name: "Camiseta Masculina Chumbo", color: "Chumbo", sizes: ["P", "M", "G", "GG", "G1", "G2"], desc: "Camiseta básica masculina. Não deforma e não desbota. Tamanhos disponíveis: P, M, G, GG, G1 e G2.", price: "R$ 50,00", tag: "camiseta" },
   { file: "camiseta-preta.jpeg", name: "Camiseta Masculina Preta", color: "Preta", sizes: ["P", "M", "G", "GG", "G1", "G2"], desc: "Camiseta básica masculina. Não deforma e não desbota. Tamanhos disponíveis: P, M, G, GG, G1 e G2.", price: "R$ 50,00", tag: "camiseta" },
   { file: "camiseta-cinza.jpeg", name: "Camiseta Masculina Cinza", color: "Cinza", sizes: ["P", "M", "G", "GG"], desc: "Camiseta básica masculina. Não deforma e não desbota. Tamanhos disponíveis: P, M, G e GG.", price: "R$ 50,00", tag: "camiseta" },
-  { file: "bermuda-academia-bolso-celular.png", name: "Bermuda de Academia", desc: "Peça separada, com bolso grande para celular.", price: "R$ 30,00", tag: "bermuda", badge: "Promoção" },
+  { file: "bermuda-academia-bolso-celular.png", name: "Bermuda de Academia", desc: "Peça separada, com bolso grande para celular.", price: "R$ 30,00", tag: "bermuda" },
 
   { file: "regata-01-p.jpg", cover: "regata-01-p-3.jpg", name: "Regata Viscolycra P - R01", size: "P", desc: "Tamanho P. Material informado: viscolycra.", price: "R$ 25,00", tag: "regata", saleType: "unique", badge: "Peça única" },
   { file: "regata-02-gg-simulacao.png", cover: "regata-02-gg-simulacao-3.jpg", name: "Regata Viscolycra com Alça Larga GG - R02", size: "GG", desc: "Tamanho GG. Material informado: viscolycra.", price: "R$ 25,00", tag: "regata", saleType: "unique", badge: "Peça única" },
