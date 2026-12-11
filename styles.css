@@ -214,7 +214,7 @@ nav a:hover { color: var(--accent); }
 
 @media (max-width: 640px) {
   .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
     gap: 10px;
     padding-bottom: max(116px, calc(100px + env(safe-area-inset-bottom)));
     padding-top: 14px;
@@ -919,7 +919,7 @@ footer p + p { margin-top: 4px; }
     order: 3;
   }
   .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
     gap: 12px;
   }
   .card__footer {
@@ -948,6 +948,23 @@ footer p + p { margin-top: 4px; }
     flex: 0 1 auto;
     scroll-snap-align: none;
     font-size: 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  .detail-modal__gallery {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 8px;
+    padding: 10px 14px 8px;
+  }
+
+  .detail-modal__thumb {
+    flex: 1 1 calc(25% - 8px);
+    width: auto;
+    max-width: 80px;
+    height: auto;
+    aspect-ratio: 1;
   }
 }
 
