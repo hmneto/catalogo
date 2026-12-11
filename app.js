@@ -48,7 +48,7 @@ function getProductId(p) {
     .replace(/[^a-z0-9]+/gi, "-")
     .replace(/^-|-$/g, "")
     .toLowerCase();
-  const file = (p.file || "produto")
+  const file = (p.file || "produto").split("/").pop()
     .replace(/\.[^.]+$/, "")
     .replace(/[^a-z0-9]+/gi, "-")
     .replace(/^-|-$/g, "")
@@ -124,7 +124,7 @@ function restoreShareMeta() {
   if (defaultOgTitle) defaultOgTitle.content = "Cabide da Moda | Bolsas, roupas e acessórios";
   if (defaultOgDescription) defaultOgDescription.content = "Produtos para revenda e peças únicas na Região Metropolitana de BH.";
   if (defaultOgUrl) defaultOgUrl.content = "https://cabidedamoda.com.br/";
-  if (defaultOgImage) defaultOgImage.content = "https://cabidedamoda.com.br/09.jpeg";
+  if (defaultOgImage) defaultOgImage.content = "https://cabidedamoda.com.br/imagens/bolsas/09.jpeg";
 }
 
 function priceMarkup(p) {
