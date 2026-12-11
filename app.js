@@ -10,6 +10,7 @@ const detailPrice = document.getElementById("detailPrice");
 const detailBuyBtn = document.getElementById("detailBuyBtn");
 const detailBadge = document.getElementById("detailBadge");
 const detailImageWrapper = document.getElementById("detailImageWrapper");
+const detailGallery = document.getElementById("detailGallery");
 const detailContent = document.getElementById("detailContent");
 const btnPrev = document.querySelector(".detail-modal__nav.prev");
 const btnNext = document.querySelector(".detail-modal__nav.next");
@@ -21,7 +22,53 @@ document.getElementById("year").textContent = new Date().getFullYear();
 
 let currentList = [...products];
 let currentIndex = 0;
+let currentImageIndex = 0;
 let historySyncing = false;
+
+function priceMarkup(p) {
+  if (Object.prototype.hasOwnProperty.call(p, "priceNote")) {
+    return `${p.price}${p.priceNote ? `<small>${p.priceNote}</small>` : ""}`;
+  }
+  return p.price;
+}
+
+function getProductImages(p) {
+  if (Array.isArray(p.images) && p.images.length) return p.images;
+  if (p.tag === "regata") {
+    const base = p.file.replace(/\.[^.]+$/, "");
+    return [p.file, `${base}-1.jpg`, `${base}-2.jpg`, `${base}-3.jpg`, `${base}-4.jpg`];
+  }
+  return [p.file];
+}
+
+function renderProductGallery(p) {
+  const images = getProductImages(p);
+  detailGallery.innerHTML = "";
+  detailGallery.style.display = images.length > 1 ? "flex" : "none";
+  images.forEach((src, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `detail-modal__thumb${index === currentImageIndex ? " active" : ""}`;
+    button.setAttribute("aria-label", `Foto ${index + 1} de ${images.length}`);
+    button.innerHTML = `<img src="${src}" alt="" loading="lazy" />`;
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      currentImageIndex = index;
+      updateDetailImage(p);
+    });
+    detailGallery.appendChild(button);
+  });
+}
+
+function updateDetailImage(p) {
+  const images = getProductImages(p);
+  currentImageIndex = Math.max(0, Math.min(currentImageIndex, images.length - 1));
+  detailImg.src = images[currentImageIndex];
+  detailImg.alt = `${p.name} - foto ${currentImageIndex + 1}`;
+  detailGallery.querySelectorAll(".detail-modal__thumb").forEach((button, index) => {
+    button.classList.toggle("active", index === currentImageIndex);
+  });
+}
 
 document.getElementById("nav-catalogo").addEventListener("click", (e) => {
   e.preventDefault();
@@ -45,13 +92,13 @@ function render(list) {
     card.innerHTML = `
       <div class="card__image">
         ${badge}
-        <img src="${p.file}" alt="${p.name}" loading="lazy" draggable="false" />
+        <img src="${p.cover || p.file}" alt="${p.name}" loading="lazy" draggable="false" />
       </div>
       <div class="card__body">
         <h3 class="card__title">${p.name}</h3>
         <p class="card__desc">${p.desc}</p>
         <div class="card__footer">
-          <div class="price">${p.price}<small>à vista</small></div>
+          <div class="price">${priceMarkup(p)}</div>
           <a class="btn-whats" href="https://wa.me/${whatsNumber}?text=${msg}" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
             Comprar
@@ -85,11 +132,12 @@ function updateDetailContent() {
   const p = currentList[currentIndex];
   if (!p) return;
 
-  detailImg.src = p.file;
-  detailImg.alt = p.name;
+  currentImageIndex = 0;
+  renderProductGallery(p);
+  updateDetailImage(p);
   detailTitle.textContent = p.name;
   detailDesc.textContent = p.desc;
-  detailPrice.innerHTML = `${p.price}<small>à vista</small>`;
+  detailPrice.innerHTML = priceMarkup(p);
 
   if (p.badge) {
     detailBadge.textContent = p.badge;
@@ -137,7 +185,7 @@ btnNext.addEventListener("click", (e) => { e.stopPropagation(); navigateDetail(1
 
 detailImageWrapper.addEventListener("click", () => {
   const p = currentList[currentIndex];
-  if (p) openLightbox(p.file, p.name);
+  if (p) openLightbox(getProductImages(p)[currentImageIndex], p.name);
 });
 
 let swipeStartX = 0;

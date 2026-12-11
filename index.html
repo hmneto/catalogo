@@ -4,14 +4,14 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="format-detection" content="telephone=no" />
-<title>Catálogo - Sirley Modas</title>
+<title>Catálogo - Cabide da Moda</title>
 <link rel="stylesheet" href="styles.css?v=1.4" />
 </head>
 <body id="topo">
 <header>
   <div class="logo">
-    <img src="logo.jpg" alt="Logo Sirley Modas" />
-    <span class="logo-text">Sirley Modas</span>
+    <div class="logo-mark" aria-hidden="true">CM</div>
+    <span class="logo-text">Cabide da Moda</span>
   </div>
   <nav>
     <a href="#topo" id="nav-catalogo">Catálogo</a>
@@ -31,12 +31,15 @@
   <button data-filter="mochila">Mochilas</button>
   <button data-filter="brinco">Brincos</button>
   <button data-filter="piranha">Piranhas</button>
+  <button data-filter="camiseta">Camisetas</button>
+  <button data-filter="bermuda">Bermudas</button>
+  <button data-filter="regata">Regatas</button>
 </div>
 
 <main class="grid" id="grid" aria-label="Catálogo de bolsas"></main>
 
 <footer id="contato">
-  <p>Feito com 💛 &mdash; <strong>Sirley Modas</strong> &copy; <span id="year"></span></p>
+  <p>Feito com 💛 &mdash; <strong>Cabide da Moda</strong> &copy; <span id="year"></span></p>
   <p>Atendimento via WhatsApp: (31) 98236-3217</p>
 </footer>
 
@@ -56,6 +59,7 @@
       <div class="detail-modal__image-wrapper" id="detailImageWrapper">
         <img src="" alt="" id="detailImg" />
       </div>
+      <div class="detail-modal__gallery" id="detailGallery" aria-label="Fotos adicionais"></div>
       <div class="detail-modal__body">
         <span class="badge" id="detailBadge" style="position: static; display: none; align-self: flex-start; margin-bottom: 4px;"></span>
         <h2 class="detail-modal__title" id="detailTitle"></h2>
