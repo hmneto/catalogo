@@ -1,0 +1,8 @@
+{
+  "name": "cabide-da-moda-catalogo",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test tests/catalog-regression.test.js"
+  }
+}
