@@ -86,7 +86,7 @@ function buildWhatsAppMessage(p) {
   if (p.size) variations.push(`tamanho: ${p.size}`);
   if (p.tag === "piranha" && !p.color) variations.push("cor: informar no atendimento");
   const variationText = variations.length ? ` | ${variations.join("; ")}` : "";
-  return encodeURIComponent(`Olá! Tenho interesse na "${p.name}" (${p.price})${variationText}.`);
+  return encodeURIComponent(`Olá! Tenho interesse na "${p.name}" (${p.price})${variationText}. Link direto: ${getProductUrl(p)}`);
 }
 
 function getStatusLabel(status) {
@@ -315,6 +315,10 @@ function navigateDetail(dir) {
   if (currentList.length === 0) return;
   currentIndex = (currentIndex + dir + currentList.length) % currentList.length;
   updateDetailContent();
+  const p = currentList[currentIndex];
+  if (p) {
+    try { history.replaceState({ view: "detail", productId: getProductId(p) }, "", getProductUrl(p)); } catch (err) {}
+  }
 }
 
 document.querySelector(".detail-modal__close").addEventListener("click", () => closeDetailModal(false));
@@ -516,7 +520,7 @@ function openLightbox(src, alt) {
   lightboxImg.style.transform = "translate(0px, 0px) scale(1)";
   lightboxImg.classList.remove("is-zoomed", "is-grabbing");
 
-  lightboxImg.src = src;
+  lightboxImg.src = assetUrl(src);
   lightboxImg.alt = alt;
   lightbox.classList.add("open");
   try { history.pushState({ view: "lightbox" }, ""); } catch (err) {}

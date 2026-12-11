@@ -22,7 +22,8 @@
     if (title.startsWith("Camiseta")) details.push("tamanho desejado: informar");
     if (title.startsWith("Piranha")) details.push("cor: informar");
     const variation = details.length ? ` | ${details.join("; ")}` : "";
-    whatsLink.href = `https://wa.me/${whatsNumber}?text=${encodeURIComponent(`Olá! Tenho interesse na "${title}"${price ? ` (${price})` : ""}${variation}.`)}`;
+    const directUrl = new URL(productUrl, window.location.href).toString();
+    whatsLink.href = `https://wa.me/${whatsNumber}?text=${encodeURIComponent(`Olá! Tenho interesse na "${title}"${price ? ` (${price})` : ""}${variation}. Link direto: ${directUrl}`)}`;
     whatsLink.target = "_blank";
     whatsLink.rel = "noopener";
     whatsLink.textContent = "Comprar via WhatsApp";
