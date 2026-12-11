@@ -513,6 +513,26 @@ nav a:hover { color: var(--accent); }
   user-select: none;
 }
 
+.detail-modal__zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--accent-dark);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 4;
+  touch-action: manipulation;
+}
+
+.detail-modal__zoom:hover { background: #fff; }
+
 .detail-modal__gallery {
   display: none;
   gap: 8px;
@@ -534,6 +554,8 @@ nav a:hover { color: var(--accent); }
   cursor: pointer;
   opacity: 0.72;
   transition: opacity 0.2s, border-color 0.2s;
+  touch-action: manipulation;
+  user-select: none;
 }
 
 .detail-modal__thumb:hover,

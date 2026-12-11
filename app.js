@@ -10,6 +10,7 @@ const detailPrice = document.getElementById("detailPrice");
 const detailBuyBtn = document.getElementById("detailBuyBtn");
 const detailBadge = document.getElementById("detailBadge");
 const detailImageWrapper = document.getElementById("detailImageWrapper");
+const detailZoomBtn = document.getElementById("detailZoomBtn");
 const detailGallery = document.getElementById("detailGallery");
 const detailContent = document.getElementById("detailContent");
 const detailShareBtn = document.getElementById("detailShareBtn");
@@ -353,6 +354,12 @@ btnPrev.addEventListener("click", (e) => { e.stopPropagation(); navigateDetail(-
 btnNext.addEventListener("click", (e) => { e.stopPropagation(); navigateDetail(1); });
 
 detailImageWrapper.addEventListener("click", () => {
+  const p = currentList[currentIndex];
+  if (p) openLightbox(getProductImages(p)[currentImageIndex], p.name);
+});
+
+detailZoomBtn.addEventListener("click", (event) => {
+  event.stopPropagation();
   const p = currentList[currentIndex];
   if (p) openLightbox(getProductImages(p)[currentImageIndex], p.name);
 });
