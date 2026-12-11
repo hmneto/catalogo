@@ -212,6 +212,37 @@ nav a:hover { color: var(--accent); }
   width: 100%;
 }
 
+.catalog-pagination {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 58px;
+  padding: 0 var(--pad-x) 36px;
+  text-align: center;
+}
+
+.catalog-pagination__button {
+  border: 1px solid #d8c8b0;
+  background: #fffaf3;
+  color: var(--accent-dark);
+  border-radius: 999px;
+  padding: 11px 20px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.catalog-pagination__button:hover { background: #f6ecdc; }
+.catalog-pagination__button:disabled { opacity: .55; cursor: default; }
+
+.catalog-pagination__status {
+  min-height: 1.2em;
+  color: var(--muted);
+  font-size: .82rem;
+}
+
 @media (max-width: 640px) {
   .grid {
     grid-template-columns: 1fr;

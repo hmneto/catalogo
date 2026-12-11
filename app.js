@@ -1,5 +1,8 @@
 const grid = document.getElementById("grid");
 const filters = document.getElementById("filters");
+const catalogPagination = document.getElementById("catalogPagination");
+const loadMoreBtn = document.getElementById("loadMoreBtn");
+const loadMoreStatus = document.getElementById("loadMoreStatus");
 const whatsNumber = "5531982363217";
 
 const detailModal = document.getElementById("detailModal");
@@ -28,6 +31,9 @@ const lightboxImg = lightbox.querySelector("img");
 document.getElementById("year").textContent = new Date().getFullYear();
 
 let currentList = [...products];
+let currentRenderList = [];
+let renderedCount = 0;
+const PAGE_SIZE = 12;
 let currentIndex = 0;
 let currentImageIndex = 0;
 let historySyncing = false;
@@ -184,11 +190,19 @@ document.getElementById("nav-catalogo").addEventListener("click", (e) => {
 /* ─────────────────────────────────────────────
    Render Grid
 ───────────────────────────────────────────── */
-function render(list) {
-  currentList = list;
-  grid.innerHTML = "";
+function updatePagination() {
+  const remaining = Math.max(0, currentRenderList.length - renderedCount);
+  const hasMore = remaining > 0;
+  catalogPagination.hidden = !hasMore;
+  loadMoreBtn.disabled = !hasMore;
+  loadMoreStatus.textContent = currentRenderList.length
+    ? `Mostrando ${renderedCount} de ${currentRenderList.length} produtos.`
+    : "Nenhum produto encontrado.";
+}
 
-  list.forEach((p, index) => {
+function appendNextPage() {
+  const page = currentRenderList.slice(renderedCount, renderedCount + PAGE_SIZE);
+  page.forEach((p) => {
     const card = document.createElement("article");
     card.className = "card";
     card.dataset.productId = getProductId(p);
@@ -235,6 +249,26 @@ function render(list) {
 
     grid.appendChild(card);
   });
+
+  renderedCount += page.length;
+  updatePagination();
+}
+
+function render(list) {
+  currentList = list;
+  currentRenderList = list;
+  renderedCount = 0;
+  grid.innerHTML = "";
+  appendNextPage();
+}
+
+loadMoreBtn.addEventListener("click", appendNextPage);
+
+if ("IntersectionObserver" in window) {
+  const paginationObserver = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) appendNextPage();
+  }, { rootMargin: "480px 0px" });
+  paginationObserver.observe(catalogPagination);
 }
 
 function applyFilter(f, updateUrl = true) {

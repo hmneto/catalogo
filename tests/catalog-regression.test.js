@@ -127,6 +127,9 @@ test("as correções de navegação, galeria, zoom e WhatsApp permanecem no cód
   assert.match(productScript, /Link direto: \$\{directUrl\.toString\(\)\}/, "a página de detalhes precisa enviar seu próprio link");
   assert.match(styles, /\.grid\s*\{[\s\S]*grid-template-columns/, "o layout do catálogo precisa definir a grade");
   assert.match(styles, /@media\s*\(max-width:\s*640px\)[\s\S]*\.grid[\s\S]*grid-template-columns:\s*1fr/, "no celular deve haver um produto por linha");
+  assert.match(app, /const PAGE_SIZE = 12/, "o catálogo deve carregar a lista em páginas");
+  assert.match(app, /loading=\"lazy\"/, "as imagens dos cards devem usar carregamento tardio");
+  assert.match(app, /IntersectionObserver/, "o carregamento progressivo deve acompanhar a rolagem");
 });
 
 test("a promoção da Bermuda mantém selo e preço de/por", () => {
