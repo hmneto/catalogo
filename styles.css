@@ -188,17 +188,16 @@ nav a:hover { color: var(--accent); }
 
 @media (max-width: 640px) {
   .filters {
-    justify-content: flex-start;
-    flex-wrap: nowrap;
-    overflow-x: auto;
+    justify-content: center;
+    flex-wrap: wrap;
+    overflow-x: visible;
     scrollbar-width: none;
     padding-left: var(--pad-x);
     padding-right: var(--pad-x);
-    overscroll-behavior-x: contain;
   }
 
   .filters::-webkit-scrollbar { display: none; }
-  .filters button { flex: 0 0 auto; }
+  .filters button { flex: 0 1 auto; }
 }
 
 /* ── Grid ───────────────────────────────────── */
@@ -936,18 +935,18 @@ footer p + p { margin-top: 4px; }
     font-size: 16px;
   }
   .filters {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow-x: visible;
     scrollbar-width: none;
     -ms-overflow-style: none;
     padding-bottom: 12px;
-    scroll-snap-type: x proximity;
+    scroll-snap-type: none;
   }
   .filters::-webkit-scrollbar { display: none; }
   .filters button {
-    flex: 0 0 auto;
-    scroll-snap-align: start;
+    flex: 0 1 auto;
+    scroll-snap-align: none;
     font-size: 16px;
   }
 }
