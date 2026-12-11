@@ -17,6 +17,9 @@ const detailShareStatus = document.getElementById("detailShareStatus");
 const btnPrev = document.querySelector(".detail-modal__nav.prev");
 const btnNext = document.querySelector(".detail-modal__nav.next");
 
+const appScript = document.querySelector('script[src*="app.js"]');
+const assetBaseUrl = new URL("./", appScript ? appScript.src : window.location.href);
+
 const lightbox = document.getElementById("lightbox");
 const lightboxImg = lightbox.querySelector("img");
 
@@ -59,6 +62,10 @@ function getProductUrl(p) {
   return url.toString();
 }
 
+function assetUrl(src) {
+  return new URL(src, assetBaseUrl).href;
+}
+
 function getCategoryUrl(tag) {
   const url = new URL(window.location.href);
   url.search = "";
@@ -74,8 +81,9 @@ function findProductById(id) {
 function buildWhatsAppMessage(p) {
   const variations = [];
   if (p.color) variations.push(`cor: ${p.color}`);
-  if (Array.isArray(p.sizes) && p.sizes.length) variations.push(`tamanhos: ${p.sizes.join(", ")}`);
+  if (Array.isArray(p.sizes) && p.sizes.length) variations.push(`tamanho desejado (disponíveis: ${p.sizes.join(", ")})`);
   if (p.size) variations.push(`tamanho: ${p.size}`);
+  if (p.tag === "piranha" && !p.color) variations.push("cor: informar no atendimento");
   const variationText = variations.length ? ` | ${variations.join("; ")}` : "";
   return encodeURIComponent(`Olá! Tenho interesse na "${p.name}" (${p.price})${variationText}.`);
 }
@@ -102,7 +110,7 @@ function updateShareMeta(p) {
   if (defaultOgTitle) defaultOgTitle.content = title;
   if (defaultOgDescription) defaultOgDescription.content = description;
   if (defaultOgUrl) defaultOgUrl.content = getProductUrl(p);
-  if (defaultOgImage) defaultOgImage.content = new URL(p.cover || p.file, window.location.href).toString();
+  if (defaultOgImage) defaultOgImage.content = assetUrl(p.cover || p.file);
 }
 
 function restoreShareMeta() {
@@ -128,7 +136,7 @@ function getProductImages(p) {
   if (Array.isArray(p.images) && p.images.length) return p.images;
   if (p.tag === "regata") {
     const base = p.file.replace(/\.[^.]+$/, "");
-    return [p.file, `${base}-1.jpg`, `${base}-2.jpg`, `${base}-3.jpg`, `${base}-4.jpg`];
+    return [...new Set([p.cover || p.file, p.file, `${base}-1.jpg`, `${base}-2.jpg`, `${base}-3.jpg`, `${base}-4.jpg`])];
   }
   return [p.file];
 }
@@ -142,7 +150,7 @@ function renderProductGallery(p) {
     button.type = "button";
     button.className = `detail-modal__thumb${index === currentImageIndex ? " active" : ""}`;
     button.setAttribute("aria-label", `Foto ${index + 1} de ${images.length}`);
-    button.innerHTML = `<img src="${src}" alt="" loading="lazy" />`;
+    button.innerHTML = `<img src="${assetUrl(src)}" alt="" loading="lazy" />`;
     button.addEventListener("click", (event) => {
       event.stopPropagation();
       currentImageIndex = index;
@@ -155,7 +163,7 @@ function renderProductGallery(p) {
 function updateDetailImage(p) {
   const images = getProductImages(p);
   currentImageIndex = Math.max(0, Math.min(currentImageIndex, images.length - 1));
-  detailImg.src = images[currentImageIndex];
+  detailImg.src = assetUrl(images[currentImageIndex]);
   detailImg.alt = `${p.name} - foto ${currentImageIndex + 1}`;
   detailGallery.querySelectorAll(".detail-modal__thumb").forEach((button, index) => {
     button.classList.toggle("active", index === currentImageIndex);
@@ -186,7 +194,7 @@ function render(list) {
     card.innerHTML = `
       <div class="card__image">
         ${badge}
-        <img src="${p.cover || p.file}" alt="${p.name}" loading="lazy" draggable="false" />
+        <img src="${assetUrl(p.cover || p.file)}" alt="${p.name}" loading="lazy" draggable="false" />
       </div>
       <div class="card__body">
         <h3 class="card__title">${p.name}</h3>

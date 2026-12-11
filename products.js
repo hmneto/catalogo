@@ -14,7 +14,7 @@ const products = [
   { file: "01.jpeg", name: "Bolsa Transversal Nude", desc: "Design compacto com fecho dourado.", price: "R$ 45,00", tag: "bolsa" },
   { file: "30.png", name: "Bolsa Transversal Taupe para Celular", desc: "Modelo compacto vertical com bolso frontal e alça ajustável, metais dourados.", price: "R$ 45,00", tag: "bolsa" },
   { file: "31.png", name: "Bolsa Transversal Rosa Nude para Celular", desc: "Design delicado em couro texturizado, com fecho dourado e alça regulável.", price: "R$ 45,00", tag: "bolsa" },
-  { file: "02.png", name: "Bolsa Camera com Franja", desc: "Estilo clássico e detalhe em couro.", price: "R$ 59,00", tag: "bolsa" },
+  { file: "02.png", name: "Bolsa Câmera com Franja", desc: "Estilo clássico e detalhe em couro.", price: "R$ 59,00", tag: "bolsa" },
   { file: "03.png", name: "Bolsa Perfurada Caramelo", desc: "Textura vazada e metais prateados.", price: "R$ 38,00", tag: "bolsa", badge: "Promoção" },
   { file: "27.png", name: "Bolsa Transversal Preta Perfurada", desc: "Acabamento perfurado, dois zíperes frontais e metais dourados.", price: "R$ 38,00", tag: "bolsa" },
   { file: "28.png", name: "Bolsa Transversal Bege Perfurada", desc: "Três compartimentos com zíper, detalhe vazado frontal e alça ajustável.", price: "R$ 38,00", tag: "bolsa" },
@@ -26,8 +26,8 @@ const products = [
   { file: "13.jpeg", name: "Bolsa Nylon Preta", desc: "Leve e resistente, ideal para viagens.", price: "R$ 56,00", tag: "bolsa" },
   { file: "14.jpeg", name: "Bolsa Estruturada com Cadeado", desc: "Textura sofisticada e metais dourados.", price: "R$ 99,00", tag: "bolsa" },
   { file: "16.jpeg", name: "Bolsa Hobo Matelassê", desc: "Padrão geométrico e franja lateral.", price: "R$ 90,00", tag: "bolsa" },
-  { file: "18.png", name: "Bolsa Camera Caramelo", desc: "Com pingente de pompom e pérola.", price: "R$ 59,00", tag: "bolsa" },
-  { file: "23.jpeg", name: "Bolsa Trançada Caramelo Ossigomi", desc: "Couro trançado, detalhes dourados e pingente exclusivo.", price: "R$ 59,00", tag: "bolsa" },
+  { file: "18.png", name: "Bolsa Câmera Caramelo", desc: "Com pingente de pompom e pérola.", price: "R$ 59,00", tag: "bolsa" },
+  { file: "23.jpeg", name: "Bolsa Trançada Caramelo", desc: "Couro trançado, detalhes dourados e pingente exclusivo.", price: "R$ 59,00", tag: "bolsa" },
   { file: "39.jpeg", name: "Kit Brincos Dourados Trançados", desc: "Conjunto com 3 pares: zircônia redonda, argola trançada e argola texturizada com detalhe prateado.", price: "R$ 25,00", tag: "brinco" },
   { file: "32.jpeg", name: "Kit Brincos Dourados com Pedras Rosas", desc: "Conjunto com 3 pares: gota, coração vazado e coração cravejado. Banho dourado e pedras rosas.", price: "R$ 25,00", tag: "brinco" },
   { file: "33.jpeg", name: "Kit Brincos Prateados Cravejados", desc: "Conjunto com 3 pares em formato de círculo, esfera e coração, todos cravejados com zircônias.", price: "R$ 25,00", tag: "brinco" },
@@ -43,7 +43,7 @@ const products = [
   { file: "47.jpeg", name: "Piranha Oval Chata", desc: "Piranha oval de perfil baixo, com detalhes em degradê. Preço por unidade; consulte as cores disponíveis pelo WhatsApp.", price: "R$ 8,80", tag: "piranha" },
   { file: "44.jpeg", name: "Piranha Octopus Fosca", desc: "Piranha modelo octopus com acabamento fosco em diversas cores. Preço por unidade; consulte as cores disponíveis pelo WhatsApp.", price: "R$ 4,00", tag: "piranha" },
   { file: "45.jpeg", name: "Piranha Clássica Quadrada", desc: "Piranha quadrada clássica em cores variadas. Preço por unidade; consulte as cores disponíveis pelo WhatsApp.", price: "R$ 4,00", tag: "piranha" },
-  { file: "46.jpeg", name: "Piranha Estrela", desc: "Piranha em formato de estrela, super divertidas e modernas. Preço por unidade; consulte as cores disponíveis pelo WhatsApp.", price: "R$ 4,00", tag: "piranha" },
+  { file: "46.jpeg", name: "Piranha Estrela", desc: "Piranha em formato de estrela, super divertida e moderna. Preço por unidade; consulte as cores disponíveis pelo WhatsApp.", price: "R$ 4,00", tag: "piranha" },
 
   // Vestuário confirmado nas conversas e fotos compartilhadas.
   { file: "camiseta-branca.jpeg", name: "Camiseta Masculina Branca", color: "Branca", sizes: ["M", "G", "G1"], desc: "Camiseta básica masculina. Não deforma e não desbota. Tamanhos disponíveis: M, G e G1.", price: "R$ 50,00", tag: "camiseta" },
