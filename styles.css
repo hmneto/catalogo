@@ -770,6 +770,44 @@ nav a:hover { color: var(--accent); }
 
 .lightbox__close:hover { background: rgba(255, 255, 255, 0.3); }
 
+/* Galeria das páginas próprias dos produtos */
+.product-page__visual { position: relative; }
+.product-page__visual > img { cursor: zoom-in; touch-action: manipulation; }
+.product-page__zoom {
+  position: absolute;
+  right: 30px;
+  top: 30px;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--accent-dark);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 3;
+  touch-action: manipulation;
+}
+.product-page__gallery { align-items: center; flex-wrap: wrap; }
+.product-page__thumb {
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: #f2ece1;
+  overflow: hidden;
+  cursor: pointer;
+  opacity: .72;
+  touch-action: manipulation;
+}
+.product-page__thumb.active,
+.product-page__thumb:hover { opacity: 1; border-color: var(--accent); }
+.product-page__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.product-lightbox img { transition: transform .22s ease-out; }
+
 /* ── Footer ─────────────────────────────────── */
 footer {
   text-align: center;

@@ -3,7 +3,10 @@
   const title = document.querySelector(".product-page h1")?.textContent.trim();
   const price = document.querySelector(".product-page__price")?.textContent.trim();
   const description = document.querySelector(".product-page__desc")?.textContent.trim() || "";
-  if (!button || !title || !price) return;
+  const visual = document.querySelector(".product-page__visual");
+  const mainImage = visual?.querySelector(":scope > img");
+  const gallery = document.querySelector(".product-page__gallery");
+  if (!button || !title || !price || !visual || !mainImage || !gallery) return;
 
   const directUrl = new URL(window.location.href);
   directUrl.search = "";
@@ -19,4 +22,85 @@
   const variation = details.length ? ` | ${details.join("; ")}` : "";
   const message = encodeURIComponent(`Olá! Tenho interesse na "${title}" (${price})${variation}. Link direto: ${directUrl.toString()}`);
   button.href = `https://wa.me/5531982363217?text=${message}`;
+
+  // Cria o visualizador na própria página de detalhes. Assim, nada depende do
+  // modal do catálogo e os controles continuam disponíveis em tela estreita.
+  const lightbox = document.createElement("div");
+  lightbox.className = "lightbox product-lightbox";
+  lightbox.setAttribute("aria-hidden", "true");
+  lightbox.innerHTML = '<button class="lightbox__close" type="button" aria-label="Fechar foto ampliada">&times;</button><img alt="" draggable="false">';
+  document.body.appendChild(lightbox);
+  const lightboxImg = lightbox.querySelector("img");
+
+  const zoomButton = document.createElement("button");
+  zoomButton.type = "button";
+  zoomButton.className = "product-page__zoom";
+  zoomButton.setAttribute("aria-label", "Ampliar foto");
+  zoomButton.textContent = "＋";
+  visual.appendChild(zoomButton);
+
+  const thumbImages = [...gallery.querySelectorAll("img")];
+  let zoomed = false;
+  let lastTap = 0;
+
+  function openLightbox(src, alt) {
+    zoomed = false;
+    lightboxImg.src = src;
+    lightboxImg.alt = alt;
+    lightboxImg.style.transform = "scale(1)";
+    lightboxImg.classList.remove("is-zoomed");
+    lightbox.classList.add("open");
+    lightbox.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove("open");
+    lightbox.setAttribute("aria-hidden", "true");
+    lightboxImg.style.transform = "scale(1)";
+    lightboxImg.classList.remove("is-zoomed");
+    document.body.classList.remove("modal-open");
+  }
+
+  function toggleZoom() {
+    zoomed = !zoomed;
+    lightboxImg.style.transform = `scale(${zoomed ? 2.4 : 1})`;
+    lightboxImg.classList.toggle("is-zoomed", zoomed);
+  }
+
+  thumbImages.forEach((image, index) => {
+    const thumb = document.createElement("button");
+    thumb.type = "button";
+    thumb.className = "product-page__thumb";
+    thumb.setAttribute("aria-label", `Selecionar foto ${index + 1} de ${thumbImages.length}`);
+    image.parentNode.replaceChild(thumb, image);
+    thumb.appendChild(image);
+    thumb.addEventListener("click", () => {
+      mainImage.src = image.src;
+      mainImage.alt = image.alt;
+      gallery.querySelectorAll(".product-page__thumb").forEach((item) => item.classList.remove("active"));
+      thumb.classList.add("active");
+    });
+  });
+
+  const thumbs = [...gallery.querySelectorAll(".product-page__thumb")];
+  if (thumbs[0]) thumbs[0].classList.add("active");
+  mainImage.addEventListener("click", () => openLightbox(mainImage.src, mainImage.alt));
+  zoomButton.addEventListener("click", () => openLightbox(mainImage.src, mainImage.alt));
+  lightboxImg.addEventListener("dblclick", (event) => {
+    event.preventDefault();
+    toggleZoom();
+  });
+  lightboxImg.addEventListener("touchend", () => {
+    const now = Date.now();
+    if (now - lastTap < 320) toggleZoom();
+    lastTap = now;
+  }, { passive: true });
+  lightbox.querySelector(".lightbox__close").addEventListener("click", closeLightbox);
+  lightbox.addEventListener("click", (event) => {
+    if (event.target === lightbox) closeLightbox();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && lightbox.classList.contains("open")) closeLightbox();
+  });
 })();

@@ -228,7 +228,9 @@ function render(list) {
 
     card.addEventListener("click", (e) => {
       if (e.target.closest(".btn-whats")) return;
-      openDetailModal(index);
+      // No celular e no desktop, a peça abre sua página própria.
+      // A página tem URL estável, seletor de fotos e zoom independentes.
+      window.location.href = getProductUrl(p);
     });
 
     grid.appendChild(card);
