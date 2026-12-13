@@ -4,6 +4,7 @@ const catalogPagination = document.getElementById("catalogPagination");
 const loadMoreBtn = document.getElementById("loadMoreBtn");
 const loadMoreStatus = document.getElementById("loadMoreStatus");
 const whatsNumber = "5531982363217";
+const visibleProducts = products.filter((product) => !product.archived);
 
 const detailModal = document.getElementById("detailModal");
 const detailImg = document.getElementById("detailImg");
@@ -30,7 +31,7 @@ const lightboxImg = lightbox.querySelector("img");
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
-let currentList = [...products];
+let currentList = [...visibleProducts];
 let currentRenderList = [];
 let renderedCount = 0;
 const PAGE_SIZE = 12;
@@ -83,7 +84,7 @@ function getCategoryUrl(tag) {
 }
 
 function findProductById(id) {
-  return products.find(p => getProductId(p) === id);
+  return visibleProducts.find(p => getProductId(p) === id);
 }
 
 function buildWhatsAppMessage(p) {
@@ -91,9 +92,14 @@ function buildWhatsAppMessage(p) {
   if (p.color) variations.push(`cor: ${p.color}`);
   if (Array.isArray(p.sizes) && p.sizes.length) variations.push(`tamanho desejado (disponíveis: ${p.sizes.join(", ")})`);
   if (p.size) variations.push(`tamanho: ${p.size}`);
+  if (p.quantity) variations.push(`quantidade: ${p.quantity}`);
   if (p.tag === "piranha" && !p.color) variations.push("cor: informar no atendimento");
   const variationText = variations.length ? ` | ${variations.join("; ")}` : "";
-  return encodeURIComponent(`Olá! Tenho interesse na "${p.name}" (${p.price})${variationText}. Link direto: ${getProductUrl(p)}`);
+  return encodeURIComponent(`Olá! Tenho interesse na "${p.name}" (${p.price})${variationText}. Bairro/cidade para calcular a entrega: informar. Pagamento via Pix. Link direto: ${getProductUrl(p)}`);
+}
+
+function buildGenericWhatsAppMessage() {
+  return encodeURIComponent("Olá! Vim pelo catálogo Cabide da Moda. Procuro: informar. Tamanho/cor/quantidade: informar. Bairro/cidade para calcular a entrega: informar.");
 }
 
 function getStatusLabel(status) {
@@ -115,7 +121,8 @@ function getBadgeMarkup(p) {
 function updateShareMeta(p) {
   if (!p) return;
   const title = `${p.name} | Cabide da Moda`;
-  const description = `${p.desc} ${p.price}. Atendimento na Região Metropolitana de BH pelo WhatsApp.`;
+  const priceText = p.oldPrice ? `De ${p.oldPrice} por ${p.price}` : p.price;
+  const description = `${p.desc} ${priceText}. Atendimento na Região Metropolitana de BH pelo WhatsApp.`;
   document.title = title;
   if (defaultMetaDescription) defaultMetaDescription.content = description;
   if (defaultOgTitle) defaultOgTitle.content = title;
@@ -272,17 +279,19 @@ if ("IntersectionObserver" in window) {
 }
 
 function applyFilter(f, updateUrl = true) {
-  const btn = filters.querySelector(`[data-filter="${f}"]`) || filters.querySelector('[data-filter="all"]');
+  const selectedBtn = filters.querySelector(`[data-filter="${f}"]`);
+  const btn = selectedBtn || filters.querySelector('[data-filter="all"]');
+  const selectedFilter = selectedBtn ? f : "all";
   filters.querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
-  const list = f === "all"
-    ? products
-    : f === "resale" || f === "unique"
-      ? products.filter(p => getSaleType(p) === f)
-      : products.filter(p => p.tag === f);
+  const list = selectedFilter === "all"
+    ? visibleProducts
+    : selectedFilter === "resale" || selectedFilter === "unique"
+      ? visibleProducts.filter(p => getSaleType(p) === selectedFilter)
+      : visibleProducts.filter(p => p.tag === selectedFilter);
   render(list);
   if (updateUrl && history.replaceState) {
     const url = new URL(window.location.href);
-    url.search = f === "all" ? "" : `?categoria=${encodeURIComponent(f)}`;
+    url.search = selectedFilter === "all" ? "" : `?categoria=${encodeURIComponent(selectedFilter)}`;
     url.hash = "";
     history.replaceState(null, "", url);
   }
@@ -752,7 +761,7 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-render(products);
+render(visibleProducts);
 
 const initialUrl = new URL(window.location.href);
 const categoryFromUrl = initialUrl.searchParams.get("categoria");
@@ -763,7 +772,7 @@ const productFromUrl = initialUrl.searchParams.get("produto") || (pathProductMat
 if (productFromUrl) {
   const product = findProductById(productFromUrl);
   if (product) {
-    currentList = products;
-    openDetailModal(products.indexOf(product), false);
+    currentList = visibleProducts;
+    openDetailModal(visibleProducts.indexOf(product), false);
   }
 }

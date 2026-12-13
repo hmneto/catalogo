@@ -68,6 +68,63 @@ test("o inventário tem produtos e categorias esperadas", () => {
   });
 });
 
+test("a Bermuda permanece arquivada e fora do catálogo público", () => {
+  const products = loadProducts();
+  const bermuda = products.find((product) => product.name === "Bermuda de Academia");
+  assert.ok(bermuda);
+  assert.equal(bermuda.archived, true);
+  assert.equal(products.filter((product) => !product.archived).length, 64);
+
+  const index = read("index.html");
+  const sitemap = read("sitemap.xml");
+  const revenda = read("categoria/revenda/index.html");
+  assert.doesNotMatch(index, /data-filter="bermuda"/);
+  assert.doesNotMatch(sitemap, /bermuda/i);
+  assert.doesNotMatch(revenda, /Bermuda de Academia/);
+  assert.match(read("app.js"), /const selectedFilter = selectedBtn \? f : "all"/);
+});
+
+test("os campos opcionais de medidas e material existem sem valores inventados", () => {
+  const products = loadProducts();
+  for (const product of products) {
+    assert.equal(Object.prototype.hasOwnProperty.call(product, "measurements"), true, `${product.name} sem campo measurements`);
+    assert.equal(Object.prototype.hasOwnProperty.call(product, "material"), true, `${product.name} sem campo material`);
+  }
+  assert.equal(products.find((product) => product.name === "Regata com Decote Quadrado G - R06").material, "viscolycra");
+  assert.equal(products.find((product) => product.name === "Camiseta Masculina Branca").material, "Malha PV anti-pilling: 67% poliéster e 33% viscose.");
+});
+
+test("as páginas não exibem material não informado quando o dado já foi confirmado", () => {
+  const r06 = read("produto/regata-com-decote-quadrado-g-r06-regata-06-g-simulacao/index.html");
+  assert.match(r06, /Material: viscolycra/);
+  assert.doesNotMatch(r06, /Material não informado/);
+});
+
+test("os brincos informam a cartela completa e a quantidade correta", () => {
+  const earrings = loadProducts().filter((product) => product.tag === "brinco");
+  assert.equal(earrings.length, 8);
+  for (const product of earrings) {
+    assert.match(product.desc, /cartela|cartelas/i);
+    assert.match(product.desc, /não vendemos par avulso/i);
+    assert.ok(product.quantity);
+  }
+  assert.equal(earrings.find((product) => product.name === "Kit Brincos Prateados Argola e Gota").quantity, "cartela com 2 pares");
+  assert.equal(earrings.find((product) => product.name === "Brinco Argola Geométrica Aço Inoxidável").quantity, "2 cartelas da foto (2 pares)");
+});
+
+test("a página inicial usa os textos confirmados e não oferece meios removidos", () => {
+  const index = read("index.html");
+  for (const text of [
+    "Atendimento direto pelo WhatsApp: segunda a sexta, das 9h às 17h.",
+    "Entrega na região de Belo Horizonte, combinada pelo WhatsApp. Não trabalhamos com retirada. Prazo e valor da entrega são confirmados no atendimento, de segunda a sexta, das 9h às 17h.",
+    "Pagamento via Pix. A chave é informada no atendimento pelo WhatsApp, após a confirmação da peça.",
+    "Peças de queima, em quantidade única: não fazemos troca por tamanho, cor ou modelo. Confira as medidas e as fotos antes de fechar o pedido pelo WhatsApp. Em caso de defeito, fale com a gente no atendimento.",
+  ]) assert.match(index, new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.doesNotMatch(index, /Instagram|instagram|cartão|dinheiro/);
+  assert.match(index, /Procuro%3A%20informar/);
+  assert.match(index, /Bairro%2Fcidade%20para%20calcular%20a%20entrega/);
+});
+
 test("cada imagem do inventário existe dentro da pasta imagens", () => {
   const products = loadProducts();
   const missing = [];
@@ -125,6 +182,8 @@ test("as correções de navegação, galeria, zoom e WhatsApp permanecem no cód
   assert.match(productScript, /Selecionar foto/, "o seletor de fotos precisa permanecer acessível");
   assert.match(productScript, /toggleZoom/, "o zoom precisa permanecer disponível");
   assert.match(productScript, /Link direto: \$\{directUrl\.toString\(\)\}/, "a página de detalhes precisa enviar seu próprio link");
+  assert.match(productScript, /Pagamento via Pix/, "a mensagem da página precisa informar Pix");
+  assert.match(productScript, /Bairro\/cidade para calcular a entrega/, "a mensagem precisa pedir bairro/cidade");
   assert.match(styles, /\.grid\s*\{[\s\S]*grid-template-columns/, "o layout do catálogo precisa definir a grade");
   assert.match(styles, /@media\s*\(max-width:\s*640px\)[\s\S]*\.grid[\s\S]*grid-template-columns:\s*1fr/, "no celular deve haver um produto por linha");
   assert.match(app, /const PAGE_SIZE = 12/, "o catálogo deve carregar a lista em páginas");
@@ -140,10 +199,7 @@ test("a promoção da Bermuda mantém selo e preço de/por", () => {
   assert.equal(bermuda.oldPrice, "R$ 60,00");
   assert.equal(bermuda.price, "R$ 30,00");
 
-  const category = read("categoria/bermudas/index.html");
   const product = read("produto/bermuda-de-academia-bermuda-academia-bolso-celular/index.html");
-  assert.match(category, /Promoção/);
-  assert.match(category, /R\$ 60,00.*R\$ 30,00/);
   assert.match(product, /Promoção/);
   assert.match(product, /R\$ 60,00.*R\$ 30,00/);
 });

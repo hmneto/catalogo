@@ -4,9 +4,20 @@
   const price = document.querySelector(".product-page__price")?.textContent.trim();
   const description = document.querySelector(".product-page__desc")?.textContent.trim() || "";
   const visual = document.querySelector(".product-page__visual");
+  const page = document.querySelector(".product-page");
   const mainImage = visual?.querySelector(":scope > img");
   const gallery = document.querySelector(".product-page__gallery");
   if (!button || !title || !price || !visual || !mainImage || !gallery) return;
+
+  const material = page?.dataset.material?.trim();
+  const measurements = page?.dataset.measurements?.trim();
+  if (material || measurements) {
+    const specs = document.createElement("div");
+    specs.className = "product-page__specs";
+    if (material) specs.innerHTML += `<p><strong>Material:</strong> ${material}</p>`;
+    if (measurements) specs.innerHTML += `<p><strong>Medidas:</strong> ${measurements}</p>`;
+    document.querySelector(".product-page__desc")?.after(specs);
+  }
 
   const directUrl = new URL(window.location.href);
   directUrl.search = "";
@@ -17,10 +28,14 @@
     const sizes = description.match(/Tamanhos disponíveis: (.+?)\./)?.[1];
     if (sizes) details.push(`tamanho desejado (disponíveis: ${sizes})`);
   }
+  const clothingSize = description.match(/^Tamanho ([^.]+)\./)?.[1];
+  if (clothingSize) details.push(`tamanho: ${clothingSize}`);
   if (title.startsWith("Piranha")) details.push("cor: informar no atendimento");
+  const quantity = page?.dataset.quantity?.trim();
+  if (quantity) details.push(`quantidade: ${quantity}`);
 
   const variation = details.length ? ` | ${details.join("; ")}` : "";
-  const message = encodeURIComponent(`Olá! Tenho interesse na "${title}" (${price})${variation}. Link direto: ${directUrl.toString()}`);
+  const message = encodeURIComponent(`Olá! Tenho interesse na "${title}" (${price})${variation}. Bairro/cidade para calcular a entrega: informar. Pagamento via Pix. Link direto: ${directUrl.toString()}`);
   button.href = `https://wa.me/5531982363217?text=${message}`;
 
   // Cria o visualizador na própria página de detalhes. Assim, nada depende do
