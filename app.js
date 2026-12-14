@@ -3,6 +3,7 @@ const filters = document.getElementById("filters");
 const catalogPagination = document.getElementById("catalogPagination");
 const loadMoreBtn = document.getElementById("loadMoreBtn");
 const loadMoreStatus = document.getElementById("loadMoreStatus");
+const catalogSearch = document.getElementById("catalogSearch");
 const whatsNumber = "5531982363217";
 const visibleProducts = products.filter((product) => !product.archived);
 
@@ -35,6 +36,8 @@ let currentList = [...visibleProducts];
 let currentRenderList = [];
 let renderedCount = 0;
 const PAGE_SIZE = 12;
+let currentFilter = "all";
+let currentSearch = "";
 let currentIndex = 0;
 let currentImageIndex = 0;
 let historySyncing = false;
@@ -57,6 +60,7 @@ function getProductId(p) {
     .toLowerCase();
   const file = (p.file || "produto").split("/").pop()
     .replace(/\.[^.]+$/, "")
+    .replace(/-simulacao(?=-|$)/gi, "")
     .replace(/[^a-z0-9]+/gi, "-")
     .replace(/^-|-$/g, "")
     .toLowerCase();
@@ -95,7 +99,10 @@ function buildWhatsAppMessage(p) {
   if (p.quantity) variations.push(`quantidade: ${p.quantity}`);
   if (p.tag === "piranha" && !p.color) variations.push("cor: informar no atendimento");
   const variationText = variations.length ? ` | ${variations.join("; ")}` : "";
-  return encodeURIComponent(`Olá! Tenho interesse na "${p.name}" (${p.price})${variationText}. Bairro/cidade para calcular a entrega: informar. Pagamento via Pix. Link direto: ${getProductUrl(p)}`);
+  const prefix = p.status === "reserved"
+    ? `A peça "${p.name}" (${p.price}) está reservada. Quero entrar na fila caso seja liberada.`
+    : `Olá! Tenho interesse na "${p.name}" (${p.price})${variationText}.`;
+  return encodeURIComponent(`${prefix} Bairro/cidade para calcular a entrega: informar. Pagamento via Pix. Link direto: ${getProductUrl(p)}`);
 }
 
 function buildGenericWhatsAppMessage() {
@@ -109,7 +116,7 @@ function getStatusLabel(status) {
 }
 
 function isUnavailable(p) {
-  return p.status === "reserved" || p.status === "sold";
+  return p.status === "sold";
 }
 
 function getBadgeMarkup(p) {
@@ -200,11 +207,14 @@ document.getElementById("nav-catalogo").addEventListener("click", (e) => {
 function updatePagination() {
   const remaining = Math.max(0, currentRenderList.length - renderedCount);
   const hasMore = remaining > 0;
-  catalogPagination.hidden = !hasMore;
+  catalogPagination.hidden = !hasMore && currentRenderList.length > 0;
+  loadMoreBtn.hidden = !hasMore;
   loadMoreBtn.disabled = !hasMore;
   loadMoreStatus.textContent = currentRenderList.length
     ? `Mostrando ${renderedCount} de ${currentRenderList.length} produtos.`
-    : "Nenhum produto encontrado.";
+    : currentSearch
+      ? `Nenhuma peça encontrada para "${currentSearch}".`
+      : "Nenhuma peça encontrada.";
 }
 
 function appendNextPage() {
@@ -230,7 +240,7 @@ function appendNextPage() {
           <div class="price">${priceMarkup(p)}</div>
           <a class="btn-whats" href="https://wa.me/${whatsNumber}?text=${msg}" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-            Comprar
+            Comprar via WhatsApp
           </a>
         </div>
       </div>
@@ -278,28 +288,57 @@ if ("IntersectionObserver" in window) {
   paginationObserver.observe(catalogPagination);
 }
 
+function normalizeSearch(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function getFilteredProducts() {
+  const byCategory = currentFilter === "all"
+    ? visibleProducts
+    : currentFilter === "resale" || currentFilter === "unique"
+      ? visibleProducts.filter(p => getSaleType(p) === currentFilter)
+      : visibleProducts.filter(p => p.tag === currentFilter);
+  const query = normalizeSearch(currentSearch);
+  if (!query) return byCategory;
+  return byCategory.filter((p) => {
+    const searchable = normalizeSearch([p.name, p.code, p.slug, p.file, getProductId(p)].join(" "));
+    return searchable.includes(query);
+  });
+}
+
+function updateCatalogUrl() {
+  if (!history.replaceState) return;
+  const url = new URL(window.location.href);
+  url.search = "";
+  if (currentFilter !== "all") url.searchParams.set("categoria", currentFilter);
+  if (currentSearch) url.searchParams.set("busca", currentSearch);
+  url.hash = "";
+  history.replaceState(null, "", url);
+}
+
 function applyFilter(f, updateUrl = true) {
   const selectedBtn = filters.querySelector(`[data-filter="${f}"]`);
   const btn = selectedBtn || filters.querySelector('[data-filter="all"]');
   const selectedFilter = selectedBtn ? f : "all";
+  currentFilter = selectedFilter;
   filters.querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
-  const list = selectedFilter === "all"
-    ? visibleProducts
-    : selectedFilter === "resale" || selectedFilter === "unique"
-      ? visibleProducts.filter(p => getSaleType(p) === selectedFilter)
-      : visibleProducts.filter(p => p.tag === selectedFilter);
-  render(list);
-  if (updateUrl && history.replaceState) {
-    const url = new URL(window.location.href);
-    url.search = selectedFilter === "all" ? "" : `?categoria=${encodeURIComponent(selectedFilter)}`;
-    url.hash = "";
-    history.replaceState(null, "", url);
-  }
+  render(getFilteredProducts());
+  if (updateUrl) updateCatalogUrl();
 }
 
 filters.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
   if (btn) applyFilter(btn.dataset.filter);
+});
+
+catalogSearch?.addEventListener("input", () => {
+  currentSearch = catalogSearch.value.trim();
+  render(getFilteredProducts());
+  updateCatalogUrl();
 });
 
 /* ─────────────────────────────────────────────
@@ -761,11 +800,11 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-render(visibleProducts);
-
 const initialUrl = new URL(window.location.href);
 const categoryFromUrl = initialUrl.searchParams.get("categoria");
-if (categoryFromUrl) applyFilter(categoryFromUrl, false);
+currentSearch = initialUrl.searchParams.get("busca") || "";
+if (catalogSearch) catalogSearch.value = currentSearch;
+applyFilter(categoryFromUrl || "all", false);
 
 const pathProductMatch = initialUrl.pathname.match(/^\/produto\/([^/]+)\/?$/);
 const productFromUrl = initialUrl.searchParams.get("produto") || (pathProductMatch && pathProductMatch[1]);

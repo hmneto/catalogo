@@ -9,6 +9,37 @@
   const gallery = document.querySelector(".product-page__gallery");
   if (!button || !title || !price || !visual || !mainImage || !gallery) return;
 
+  const status = page?.dataset.status || "available";
+  const statusLabels = { reserved: "Reservado", sold: "Vendido" };
+  const statusLabel = statusLabels[status] || "";
+  const info = document.querySelector(".product-page__info");
+  let shareButton = document.querySelector(".product-page__share");
+  let shareStatus = document.querySelector(".product-page__share-status");
+  if (info && !shareButton) {
+    shareButton = document.createElement("button");
+    shareButton.type = "button";
+    shareButton.className = "product-page__share";
+    shareButton.textContent = "Copiar link da peça";
+    button.after(shareButton);
+  }
+  if (info && !shareStatus) {
+    shareStatus = document.createElement("span");
+    shareStatus.className = "product-page__share-status";
+    shareStatus.setAttribute("aria-live", "polite");
+    (shareButton || button).after(shareStatus);
+  }
+  const existingBadge = info?.querySelector(".product-page__badge");
+  if (statusLabel) {
+    if (existingBadge) {
+      existingBadge.textContent = [existingBadge.textContent.trim(), statusLabel].filter(Boolean).join(" · ");
+    } else if (info) {
+      const badge = document.createElement("span");
+      badge.className = `product-page__badge product-page__badge--status ${status}`;
+      badge.textContent = statusLabel;
+      info.prepend(badge);
+    }
+  }
+
   const material = page?.dataset.material?.trim();
   const measurements = page?.dataset.measurements?.trim();
   if (material || measurements) {
@@ -35,8 +66,28 @@
   if (quantity) details.push(`quantidade: ${quantity}`);
 
   const variation = details.length ? ` | ${details.join("; ")}` : "";
-  const message = encodeURIComponent(`Olá! Tenho interesse na "${title}" (${price})${variation}. Bairro/cidade para calcular a entrega: informar. Pagamento via Pix. Link direto: ${directUrl.toString()}`);
-  button.href = `https://wa.me/5531982363217?text=${message}`;
+  const messageText = status === "reserved"
+    ? `A peça "${title}" (${price}) está reservada. Quero entrar na fila caso seja liberada.${variation} Bairro/cidade para calcular a entrega: informar. Pagamento via Pix. Link direto: ${directUrl.toString()}`
+    : `Olá! Tenho interesse na "${title}" (${price})${variation}. Bairro/cidade para calcular a entrega: informar. Pagamento via Pix. Link direto: ${directUrl.toString()}`;
+  const message = encodeURIComponent(messageText);
+  if (status === "sold") {
+    button.removeAttribute("href");
+    button.textContent = "Vendido";
+    button.classList.add("is-unavailable");
+    button.setAttribute("aria-disabled", "true");
+  } else {
+    button.href = `https://wa.me/5531982363217?text=${message}`;
+    button.textContent = "Comprar via WhatsApp";
+    if (status === "reserved") button.textContent = "Entrar na fila pelo WhatsApp";
+  }
+  shareButton?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(directUrl.toString());
+      if (shareStatus) shareStatus.textContent = "Link copiado.";
+    } catch (error) {
+      if (shareStatus) shareStatus.textContent = "Não foi possível copiar agora.";
+    }
+  });
 
   // Cria o visualizador na própria página de detalhes. Assim, nada depende do
   // modal do catálogo e os controles continuam disponíveis em tela estreita.

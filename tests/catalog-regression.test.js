@@ -14,6 +14,15 @@ function exists(relativePath) {
   return fs.existsSync(path.join(ROOT, relativePath));
 }
 
+function normalize(value) {
+  return String(value || "produto")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/gi, "-")
+    .replace(/^-|-$/g, "")
+    .toLowerCase();
+}
+
 function loadProducts() {
   const source = read("products.js");
   const context = {};
@@ -22,14 +31,8 @@ function loadProducts() {
 }
 
 function productId(product) {
-  const normalize = (value) => String(value || "produto")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/gi, "-")
-    .replace(/^-|-$/g, "")
-    .toLowerCase();
   const file = normalize(path.basename(product.file || "produto", path.extname(product.file || "")));
-  return `${normalize(product.slug || product.name)}-${file}`;
+  return `${normalize(product.slug || product.name)}-${file.replace(/-simulacao(?=-|$)/gi, "")}`;
 }
 
 function productImages(product) {
@@ -92,10 +95,11 @@ test("os campos opcionais de medidas e material existem sem valores inventados",
   }
   assert.equal(products.find((product) => product.name === "Regata com Decote Quadrado G - R06").material, "viscolycra");
   assert.equal(products.find((product) => product.name === "Camiseta Masculina Branca").material, "Malha PV anti-pilling: 67% poliéster e 33% viscose.");
+  assert.equal(products.every((product) => ["available", "reserved", "sold"].includes(product.status)), true);
 });
 
 test("as páginas não exibem material não informado quando o dado já foi confirmado", () => {
-  const r06 = read("produto/regata-com-decote-quadrado-g-r06-regata-06-g-simulacao/index.html");
+  const r06 = read("produto/regata-com-decote-quadrado-g-r06-regata-06-g/index.html");
   assert.match(r06, /Material: viscolycra/);
   assert.doesNotMatch(r06, /Material não informado/);
 });
@@ -123,6 +127,8 @@ test("a página inicial usa os textos confirmados e não oferece meios removidos
   assert.doesNotMatch(index, /Instagram|instagram|cartão|dinheiro/);
   assert.match(index, /Procuro%3A%20informar/);
   assert.match(index, /Bairro%2Fcidade%20para%20calcular%20a%20entrega/);
+  assert.doesNotMatch(index, /Pagamento, troca, devolução, Instagram e horário/);
+  assert.doesNotMatch(index, /Entrega ou retirada: combinar pelo WhatsApp/);
 });
 
 test("cada imagem do inventário existe dentro da pasta imagens", () => {
@@ -136,6 +142,21 @@ test("cada imagem do inventário existe dentro da pasta imagens", () => {
   }
 
   assert.deepEqual(missing, []);
+});
+
+test("as regatas simuladas têm URLs limpas e redirecionamentos legados", () => {
+  const products = loadProducts().filter((product) => product.tag === "regata" && /simulacao/i.test(product.file));
+  assert.equal(products.length, 8);
+  for (const product of products) {
+    const oldFile = path.basename(product.file, path.extname(product.file));
+    const cleanId = productId(product);
+    const oldId = `${normalize(product.slug || product.name)}-${normalize(oldFile)}`;
+    const cleanPage = read(`produto/${cleanId}/index.html`);
+    const legacyPage = read(`produto/${oldId}/index.html`);
+    assert.doesNotMatch(cleanPage, /-simulacao\//);
+    assert.match(legacyPage, new RegExp(`url=https://cabidedamoda\\.com\\.br/produto/${cleanId}/`));
+  }
+  assert.doesNotMatch(read("sitemap.xml"), /simulacao/i);
 });
 
 test("cada produto tem página estática, canonical e imagem principal", () => {
@@ -189,6 +210,23 @@ test("as correções de navegação, galeria, zoom e WhatsApp permanecem no cód
   assert.match(app, /const PAGE_SIZE = 12/, "o catálogo deve carregar a lista em páginas");
   assert.match(app, /loading=\"lazy\"/, "as imagens dos cards devem usar carregamento tardio");
   assert.match(app, /IntersectionObserver/, "o carregamento progressivo deve acompanhar a rolagem");
+  assert.match(app, /normalizeSearch/, "a busca deve ignorar acentos e maiúsculas");
+  assert.match(app, /Nenhuma peça encontrada para/, "a busca precisa ter estado vazio claro");
+  assert.match(read("index.html"), /id="catalogSearch"/);
+  assert.match(productScript, /Copiar link da peça/);
+  assert.match(productScript, /status === "reserved"/);
+  assert.match(productScript, /status === "sold"/);
+  assert.match(read("category.js"), /category-card__status/);
+});
+
+test("todas as páginas de produto têm botão padronizado e copiar link", () => {
+  for (const product of loadProducts()) {
+    const html = read(`produto/${productId(product)}/index.html`);
+    assert.match(html, /product-page__share/);
+    assert.match(html, /Comprar via WhatsApp/);
+    assert.doesNotMatch(html, /Falar no WhatsApp/);
+    assert.doesNotMatch(html, /Confirme disponibilidade, entrega, pagamento e demais detalhes/);
+  }
 });
 
 test("a promoção da Bermuda mantém selo e preço de/por", () => {
