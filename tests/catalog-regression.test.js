@@ -98,7 +98,12 @@ test("os campos opcionais de medidas e material existem sem valores inventados",
   assert.equal(products.every((product) => ["available", "reserved", "sold"].includes(product.status)), true);
   assert.equal(products.find((product) => product.name === "Bolsa com Pompom Nude").status, "reserved");
   assert.match(products.find((product) => product.name === "Camiseta Masculina Chumbo").measurements, /P: ombro 47,5 cm/);
+  const regatas = products.filter((product) => product.tag === "regata");
+  assert.equal(regatas.length, 15);
+  assert.ok(regatas.every((product) => /^Busto \d+ cm; cintura \d+ cm; comprimento \d+ cm; barra \d+ cm$/.test(product.measurements)));
+  assert.match(regatas.find((product) => product.name.endsWith("R14")).measurements, /Busto 52 cm/);
   assert.match(read("product.js"), /shirtMeasurements/);
+  assert.match(read("product.js"), /regataMeasurements/);
 });
 
 test("as páginas não exibem material não informado quando o dado já foi confirmado", () => {

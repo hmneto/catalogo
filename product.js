@@ -48,7 +48,25 @@
   const shirtMeasurements = title.startsWith("Camiseta Masculina")
     ? "P: ombro 47,5 cm, manga 21 cm, peito 51 cm, altura 73 cm; M: ombro 49 cm, manga 22 cm, peito 56 cm, altura 74 cm; G: ombro 52 cm, manga 21 cm, peito 58 cm, altura 76 cm; GG: ombro 56 cm, manga 22 cm, peito 62 cm, altura 79 cm; G1: ombro 58 cm, manga 25 cm, peito 63 cm, altura 76 cm"
     : "";
-  const measurementsText = measurements || shirtMeasurements;
+  const regataMeasurements = {
+    R01: "Busto 38 cm; cintura 36 cm; comprimento 51 cm; barra 42 cm",
+    R02: "Busto 44 cm; cintura 44 cm; comprimento 52 cm; barra 46 cm",
+    R03: "Busto 41 cm; cintura 38 cm; comprimento 54 cm; barra 42 cm",
+    R04: "Busto 35 cm; cintura 32 cm; comprimento 48 cm; barra 36 cm",
+    R05: "Busto 43 cm; cintura 42 cm; comprimento 55 cm; barra 52 cm",
+    R06: "Busto 45 cm; cintura 41 cm; comprimento 49 cm; barra 40 cm",
+    R07: "Busto 46 cm; cintura 46 cm; comprimento 57 cm; barra 48 cm",
+    R08: "Busto 38 cm; cintura 34 cm; comprimento 45 cm; barra 35 cm",
+    R09: "Busto 37 cm; cintura 31 cm; comprimento 51 cm; barra 38 cm",
+    R10: "Busto 36 cm; cintura 34 cm; comprimento 46 cm; barra 35 cm",
+    R11: "Busto 37 cm; cintura 35 cm; comprimento 41 cm; barra 35 cm",
+    R12: "Busto 38 cm; cintura 34 cm; comprimento 47 cm; barra 34 cm",
+    R13: "Busto 48 cm; cintura 44 cm; comprimento 56 cm; barra 47 cm",
+    R14: "Busto 52 cm; cintura 47 cm; comprimento 60 cm; barra 50 cm",
+    R15: "Busto 45 cm; cintura 43 cm; comprimento 60 cm; barra 50 cm",
+  };
+  const regataCode = title.match(/R\d{2}/)?.[0];
+  const measurementsText = measurements || shirtMeasurements || regataMeasurements[regataCode] || "";
   if (material || measurementsText) {
     const specs = document.createElement("div");
     specs.className = "product-page__specs";
