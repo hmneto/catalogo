@@ -97,7 +97,7 @@ test("os campos opcionais de medidas e material existem sem valores inventados",
   assert.equal(products.find((product) => product.name === "Regata com Decote Quadrado G - R06").material, "viscolycra");
   assert.equal(products.find((product) => product.name === "Camiseta Masculina Branca").material, "Malha PV anti-pilling: 67% poliéster e 33% viscose.");
   assert.equal(products.every((product) => ["available", "reserved", "sold"].includes(product.status)), true);
-  assert.equal(products.find((product) => product.name === "Bolsa com Pompom Nude").status, "reserved");
+  assert.equal(products.find((product) => product.name === "Bolsa com Pompom Nude").status, "sold");
   assert.match(products.find((product) => product.name === "Camiseta Masculina Chumbo").measurements, /P: ombro 47,5 cm/);
   const regatas = products.filter((product) => product.tag === "regata");
   assert.equal(regatas.length, 15);
@@ -116,11 +116,14 @@ test("as páginas não exibem material não informado quando o dado já foi conf
 test("os brincos informam a cartela completa e a quantidade correta", () => {
   const earrings = loadProducts().filter((product) => product.tag === "brinco");
   assert.equal(earrings.length, 8);
-  for (const product of earrings) {
+  const standardKits = earrings.filter((product) => product.name !== "Brinco Argola Geométrica Aço Inoxidável");
+  for (const product of standardKits) {
     assert.match(product.desc, /cartela|cartelas/i);
-    assert.match(product.desc, /não vendemos par avulso/i);
+    assert.match(product.desc, /O kit é a cartela completa da foto, com todos os pares\. Não vendemos par avulso\./);
     assert.ok(product.quantity);
   }
+  const geometric = earrings.find((product) => product.name === "Brinco Argola Geométrica Aço Inoxidável");
+  assert.match(geometric.desc, /Preço das 2 cartelas da foto \(2 pares\)\. Não vendemos par avulso\./);
   assert.equal(earrings.find((product) => product.name === "Kit Brincos Prateados Argola e Gota").quantity, "cartela com 2 pares");
   assert.equal(earrings.find((product) => product.name === "Brinco Argola Geométrica Aço Inoxidável").quantity, "2 cartelas da foto (2 pares)");
 });
@@ -228,6 +231,21 @@ test("as correções de navegação, galeria, zoom e WhatsApp permanecem no cód
   assert.match(read("category.js"), /category-card__status/);
   assert.match(productScript, /bolsa-com-pompom-nude-10/);
   assert.match(read("category.js"), /bolsa-com-pompom-nude-10/);
+  assert.match(productScript, /exactKitSentence/);
+  assert.match(productScript, /button\.textContent = "Vendido"/);
+  assert.match(read("category.js"), /whatsLink\.textContent = "Vendido"/);
+  assert.match(styles, /@media \(max-width: 380px\)[\s\S]*\.grid[\s\S]*grid-template-columns: 1fr/);
+  assert.match(styles, /@media \(max-width: 380px\)[\s\S]*\.btn-whats[\s\S]*width: 100%/);
+});
+
+test("o topo é único e os campos pendentes não aparecem como texto", () => {
+  const index = read("index.html");
+  assert.doesNotMatch(index, /<a href="#sobre">|<a href="#contato">/);
+  assert.match(index, /<a href="#topo" id="nav-catalogo">Catálogo<\/a>/);
+  for (const product of loadProducts().filter((product) => !product.archived)) {
+    const html = read(`produto/${productId(product)}/index.html`);
+    assert.doesNotMatch(html, /não informado|não informada/i);
+  }
 });
 
 test("todas as páginas de produto têm botão padronizado e copiar link", () => {

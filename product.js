@@ -2,7 +2,13 @@
   const button = document.querySelector(".product-page__cta");
   const title = document.querySelector(".product-page h1")?.textContent.trim();
   const price = document.querySelector(".product-page__price")?.textContent.trim();
-  const description = document.querySelector(".product-page__desc")?.textContent.trim() || "";
+  const descriptionElement = document.querySelector(".product-page__desc");
+  let description = descriptionElement?.textContent.trim() || "";
+  const exactKitSentence = "O kit é a cartela completa da foto, com todos os pares. Não vendemos par avulso.";
+  if (title.startsWith("Kit Brincos") || title === "Brinco Prateado Ondulado Cravejado" || title === "Brinco Argola Dupla Aço Inoxidável") {
+    description = description.replace(/O kit é a cartela completa da foto\. Não vendemos par avulso\./g, exactKitSentence);
+    if (descriptionElement) descriptionElement.textContent = description;
+  }
   const visual = document.querySelector(".product-page__visual");
   const page = document.querySelector(".product-page");
   const mainImage = visual?.querySelector(":scope > img");
@@ -10,8 +16,8 @@
   if (!button || !title || !price || !visual || !mainImage || !gallery) return;
 
   const productSlug = window.location.pathname.split("/").filter(Boolean).pop() || "";
-  const reservedSlugs = new Set(["bolsa-com-pompom-nude-10"]);
-  const status = reservedSlugs.has(productSlug) ? "reserved" : (page?.dataset.status || "available");
+  const soldSlugs = new Set(["bolsa-com-pompom-nude-10"]);
+  const status = soldSlugs.has(productSlug) ? "sold" : (page?.dataset.status || "available");
   if (page) page.dataset.status = status;
   const statusLabels = { reserved: "Reservado", sold: "Vendido" };
   const statusLabel = statusLabels[status] || "";

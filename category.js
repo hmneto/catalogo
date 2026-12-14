@@ -6,8 +6,8 @@
     const title = originalCard.querySelector("h2")?.textContent.trim();
     const price = originalCard.querySelector("strong")?.textContent.trim();
     const productSlug = productUrl.split("/").filter(Boolean).pop() || "";
-    const reservedSlugs = new Set(["bolsa-com-pompom-nude-10"]);
-    const status = reservedSlugs.has(productSlug) ? "reserved" : (originalCard.dataset.status || "available");
+    const soldSlugs = new Set(["bolsa-com-pompom-nude-10"]);
+    const status = soldSlugs.has(productSlug) ? "sold" : (originalCard.dataset.status || "available");
     if (!productUrl || !title) return;
 
     const card = document.createElement("article");
@@ -41,10 +41,10 @@
         ? `A peça "${title}"${price ? ` (${price})` : ""} está reservada. Quero entrar na fila caso seja liberada.`
         : `Olá! Tenho interesse na "${title}"${price ? ` (${price})` : ""}${variation}.`;
       whatsLink.href = `https://wa.me/${whatsNumber}?text=${encodeURIComponent(`${prefix} Bairro/cidade para calcular a entrega: informar. Pagamento via Pix. Link direto: ${directUrl}`)}`;
+      whatsLink.textContent = "Comprar via WhatsApp";
     }
     whatsLink.target = "_blank";
     whatsLink.rel = "noopener";
-    whatsLink.textContent = "Comprar via WhatsApp";
     card.appendChild(whatsLink);
 
     originalCard.replaceWith(card);
