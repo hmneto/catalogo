@@ -80,10 +80,11 @@ test("a Bermuda permanece arquivada e fora do catálogo público", () => {
 
   const index = read("index.html");
   const sitemap = read("sitemap.xml");
-  const revenda = read("categoria/revenda/index.html");
   assert.doesNotMatch(index, /data-filter="bermuda"/);
   assert.doesNotMatch(sitemap, /bermuda/i);
-  assert.doesNotMatch(revenda, /Bermuda de Academia/);
+  assert.doesNotMatch(index, /revenda/i);
+  assert.doesNotMatch(read("app.js"), /revenda/i);
+  assert.doesNotMatch(sitemap, /revenda/i);
   assert.match(read("app.js"), /const selectedFilter = selectedBtn \? f : "all"/);
 });
 

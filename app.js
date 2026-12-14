@@ -48,10 +48,6 @@ const defaultOgDescription = document.querySelector('meta[property="og:descripti
 const defaultOgUrl = document.querySelector('meta[property="og:url"]');
 const defaultOgImage = document.querySelector('meta[property="og:image"]');
 
-function getSaleType(p) {
-  return p.saleType || "resale";
-}
-
 function getProductId(p) {
   const name = (p.slug || p.name || "produto")
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -142,7 +138,7 @@ function restoreShareMeta() {
   document.title = defaultPageTitle;
   if (defaultMetaDescription) defaultMetaDescription.content = "Bolsas, roupas e acessórios em Belo Horizonte. Veja preços, fotos e fale pelo WhatsApp.";
   if (defaultOgTitle) defaultOgTitle.content = "Cabide da Moda | Bolsas, roupas e acessórios";
-  if (defaultOgDescription) defaultOgDescription.content = "Produtos para revenda e peças únicas na Região Metropolitana de BH.";
+  if (defaultOgDescription) defaultOgDescription.content = "Bolsas, roupas e acessórios na Região Metropolitana de BH, com atendimento direto pelo WhatsApp.";
   if (defaultOgUrl) defaultOgUrl.content = "https://cabidedamoda.com.br/";
   if (defaultOgImage) defaultOgImage.content = "https://cabidedamoda.com.br/imagens/bolsas/09.jpeg";
 }
@@ -225,8 +221,6 @@ function appendNextPage() {
     card.dataset.productId = getProductId(p);
     const badge = getBadgeMarkup(p);
     const msg = buildWhatsAppMessage(p);
-    const saleTypeLabel = getSaleType(p) === "unique" ? "Peça única" : "Para revenda";
-
     card.innerHTML = `
       <div class="card__image">
         ${badge}
@@ -235,7 +229,7 @@ function appendNextPage() {
       <div class="card__body">
         <h3 class="card__title">${p.name}</h3>
         <p class="card__desc">${p.desc}</p>
-        <span class="sale-type ${getSaleType(p)}">${saleTypeLabel}</span>
+        ${p.saleType === "unique" ? '<span class="sale-type unique">Peça única</span>' : ""}
         <div class="card__footer">
           <div class="price">${priceMarkup(p)}</div>
           <a class="btn-whats" href="https://wa.me/${whatsNumber}?text=${msg}" target="_blank" rel="noopener">
@@ -299,8 +293,8 @@ function normalizeSearch(value) {
 function getFilteredProducts() {
   const byCategory = currentFilter === "all"
     ? visibleProducts
-    : currentFilter === "resale" || currentFilter === "unique"
-      ? visibleProducts.filter(p => getSaleType(p) === currentFilter)
+    : currentFilter === "unique"
+      ? visibleProducts.filter(p => p.saleType === currentFilter)
       : visibleProducts.filter(p => p.tag === currentFilter);
   const query = normalizeSearch(currentSearch);
   if (!query) return byCategory;
