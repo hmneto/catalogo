@@ -352,7 +352,7 @@ function updateDetailContent() {
   renderProductGallery(p);
   updateDetailImage(p);
   detailTitle.textContent = p.name;
-  detailDesc.textContent = p.desc;
+  detailDesc.textContent = p.measurements ? `${p.desc} Medidas: ${p.measurements}.` : p.desc;
   detailPrice.innerHTML = priceMarkup(p);
 
   const detailBadgeText = [p.badge, getStatusLabel(p.status)].filter(Boolean).join(" · ");

@@ -97,6 +97,8 @@ test("os campos opcionais de medidas e material existem sem valores inventados",
   assert.equal(products.find((product) => product.name === "Camiseta Masculina Branca").material, "Malha PV anti-pilling: 67% poliéster e 33% viscose.");
   assert.equal(products.every((product) => ["available", "reserved", "sold"].includes(product.status)), true);
   assert.equal(products.find((product) => product.name === "Bolsa com Pompom Nude").status, "reserved");
+  assert.match(products.find((product) => product.name === "Camiseta Masculina Chumbo").measurements, /P: ombro 47,5 cm/);
+  assert.match(read("product.js"), /shirtMeasurements/);
 });
 
 test("as páginas não exibem material não informado quando o dado já foi confirmado", () => {

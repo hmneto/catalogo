@@ -45,11 +45,15 @@
 
   const material = page?.dataset.material?.trim();
   const measurements = page?.dataset.measurements?.trim();
-  if (material || measurements) {
+  const shirtMeasurements = title.startsWith("Camiseta Masculina")
+    ? "P: ombro 47,5 cm, manga 21 cm, peito 51 cm, altura 73 cm; M: ombro 49 cm, manga 22 cm, peito 56 cm, altura 74 cm; G: ombro 52 cm, manga 21 cm, peito 58 cm, altura 76 cm; GG: ombro 56 cm, manga 22 cm, peito 62 cm, altura 79 cm; G1: ombro 58 cm, manga 25 cm, peito 63 cm, altura 76 cm"
+    : "";
+  const measurementsText = measurements || shirtMeasurements;
+  if (material || measurementsText) {
     const specs = document.createElement("div");
     specs.className = "product-page__specs";
     if (material) specs.innerHTML += `<p><strong>Material:</strong> ${material}</p>`;
-    if (measurements) specs.innerHTML += `<p><strong>Medidas:</strong> ${measurements}</p>`;
+    if (measurementsText) specs.innerHTML += `<p><strong>Medidas:</strong> ${measurementsText}</p>`;
     document.querySelector(".product-page__desc")?.after(specs);
   }
 
