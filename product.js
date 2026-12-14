@@ -9,7 +9,10 @@
   const gallery = document.querySelector(".product-page__gallery");
   if (!button || !title || !price || !visual || !mainImage || !gallery) return;
 
-  const status = page?.dataset.status || "available";
+  const productSlug = window.location.pathname.split("/").filter(Boolean).pop() || "";
+  const reservedSlugs = new Set(["bolsa-com-pompom-nude-10"]);
+  const status = reservedSlugs.has(productSlug) ? "reserved" : (page?.dataset.status || "available");
+  if (page) page.dataset.status = status;
   const statusLabels = { reserved: "Reservado", sold: "Vendido" };
   const statusLabel = statusLabels[status] || "";
   const info = document.querySelector(".product-page__info");

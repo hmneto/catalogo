@@ -5,7 +5,9 @@
     const productUrl = originalCard.getAttribute("href");
     const title = originalCard.querySelector("h2")?.textContent.trim();
     const price = originalCard.querySelector("strong")?.textContent.trim();
-    const status = originalCard.dataset.status || "available";
+    const productSlug = productUrl.split("/").filter(Boolean).pop() || "";
+    const reservedSlugs = new Set(["bolsa-com-pompom-nude-10"]);
+    const status = reservedSlugs.has(productSlug) ? "reserved" : (originalCard.dataset.status || "available");
     if (!productUrl || !title) return;
 
     const card = document.createElement("article");

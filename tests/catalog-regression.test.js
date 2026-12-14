@@ -96,6 +96,7 @@ test("os campos opcionais de medidas e material existem sem valores inventados",
   assert.equal(products.find((product) => product.name === "Regata com Decote Quadrado G - R06").material, "viscolycra");
   assert.equal(products.find((product) => product.name === "Camiseta Masculina Branca").material, "Malha PV anti-pilling: 67% poliéster e 33% viscose.");
   assert.equal(products.every((product) => ["available", "reserved", "sold"].includes(product.status)), true);
+  assert.equal(products.find((product) => product.name === "Bolsa com Pompom Nude").status, "reserved");
 });
 
 test("as páginas não exibem material não informado quando o dado já foi confirmado", () => {
@@ -217,6 +218,8 @@ test("as correções de navegação, galeria, zoom e WhatsApp permanecem no cód
   assert.match(productScript, /status === "reserved"/);
   assert.match(productScript, /status === "sold"/);
   assert.match(read("category.js"), /category-card__status/);
+  assert.match(productScript, /bolsa-com-pompom-nude-10/);
+  assert.match(read("category.js"), /bolsa-com-pompom-nude-10/);
 });
 
 test("todas as páginas de produto têm botão padronizado e copiar link", () => {
