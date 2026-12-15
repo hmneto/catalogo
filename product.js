@@ -141,13 +141,6 @@
   document.body.appendChild(lightbox);
   const lightboxImg = lightbox.querySelector("img");
 
-  const zoomButton = document.createElement("button");
-  zoomButton.type = "button";
-  zoomButton.className = "product-page__zoom";
-  zoomButton.setAttribute("aria-label", "Ampliar foto");
-  zoomButton.textContent = "＋";
-  visual.appendChild(zoomButton);
-
   const thumbImages = [...gallery.querySelectorAll("img")];
   let zoomed = false;
   let lastTap = 0;
@@ -195,7 +188,6 @@
   const thumbs = [...gallery.querySelectorAll(".product-page__thumb")];
   if (thumbs[0]) thumbs[0].classList.add("active");
   mainImage.addEventListener("click", () => openLightbox(mainImage.src, mainImage.alt));
-  zoomButton.addEventListener("click", () => openLightbox(mainImage.src, mainImage.alt));
   lightboxImg.addEventListener("dblclick", (event) => {
     event.preventDefault();
     toggleZoom();

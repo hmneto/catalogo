@@ -230,6 +230,8 @@ test("as correções de navegação, galeria, zoom e WhatsApp permanecem no cód
   assert.match(app, /Link direto: \$\{getProductUrl\(p\)\}/, "a mensagem do catálogo precisa do link direto");
   assert.match(productScript, /Selecionar foto/, "o seletor de fotos precisa permanecer acessível");
   assert.match(productScript, /toggleZoom/, "o zoom precisa permanecer disponível");
+  assert.doesNotMatch(productScript, /product-page__zoom|zoomButton|textContent = "＋"/);
+  assert.doesNotMatch(app, /detailZoomBtn|detail-modal__zoom|textContent = "＋"/, "a página de detalhes não deve exibir o botão +");
   assert.match(productScript, /Link direto: \$\{directUrl\.toString\(\)\}/, "a página de detalhes precisa enviar seu próprio link");
   assert.match(productScript, /Pagamento via Pix/, "a mensagem da página precisa informar Pix");
   assert.match(productScript, /Bairro\/cidade para calcular a entrega/, "a mensagem precisa pedir bairro/cidade");
