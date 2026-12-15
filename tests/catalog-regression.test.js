@@ -102,9 +102,13 @@ test("os campos opcionais de medidas e material existem sem valores inventados",
   const regatas = products.filter((product) => product.tag === "regata");
   assert.equal(regatas.length, 15);
   assert.ok(regatas.every((product) => /^Busto \d+ cm; cintura \d+ cm; comprimento \d+ cm; barra \d+ cm$/.test(product.measurements)));
-  assert.match(regatas.find((product) => product.name.endsWith("R14")).measurements, /Busto 52 cm/);
+  assert.match(regatas.find((product) => product.name.endsWith("R02")).measurements, /Busto 88 cm; cintura 88 cm; comprimento 52 cm; barra 92 cm/);
+  assert.equal(regatas.find((product) => product.name.endsWith("R03")).measurements, "Busto 82 cm; cintura 76 cm; comprimento 54 cm; barra 84 cm");
+  assert.match(read("product.js"), /Circunferência aproximada \(medida frontal × 2; comprimento mantido\)/);
+  assert.match(regatas.find((product) => product.name.endsWith("R14")).measurements, /Busto 104 cm/);
   assert.match(read("product.js"), /shirtMeasurements/);
   assert.match(read("product.js"), /regataMeasurements/);
+  assert.match(read("product.js"), /Circunferência aproximada \(medida frontal × 2; comprimento mantido\)/);
 });
 
 test("as páginas não exibem material não informado quando o dado já foi confirmado", () => {
@@ -134,13 +138,25 @@ test("a página inicial usa os textos confirmados e não oferece meios removidos
     "Atendimento direto pelo WhatsApp: segunda a sexta, das 9h às 17h.",
     "Entrega na região de Belo Horizonte, combinada pelo WhatsApp. Não trabalhamos com retirada. Prazo e valor da entrega são confirmados no atendimento, de segunda a sexta, das 9h às 17h.",
     "Pagamento via Pix. A chave é informada no atendimento pelo WhatsApp, após a confirmação da peça.",
-    "Peças de queima, em quantidade única: não fazemos troca por tamanho, cor ou modelo. Confira as medidas e as fotos antes de fechar o pedido pelo WhatsApp. Em caso de defeito, fale com a gente no atendimento.",
+    "Peça única de queima: sem troca, porque não existe outra igual para substituir. Confira fotos e medidas antes de fechar. Nas peças que não forem únicas, a troca funciona normalmente. Em caso de defeito, fale com a gente no atendimento.",
   ]) assert.match(index, new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   assert.doesNotMatch(index, /Instagram|instagram|cartão|dinheiro/);
   assert.match(index, /Procuro%3A%20informar/);
   assert.match(index, /Bairro%2Fcidade%20para%20calcular%20a%20entrega/);
   assert.doesNotMatch(index, /Pagamento, troca, devolução, Instagram e horário/);
   assert.doesNotMatch(index, /Entrega ou retirada: combinar pelo WhatsApp/);
+});
+
+test("a política de troca é condicional à peça única", () => {
+  const app = read("app.js");
+  const product = read("product.js");
+  const uniquePolicy = /Peça única de queima: sem troca, porque não existe outra igual para substituir\./;
+  assert.match(app, uniquePolicy);
+  assert.match(app, /Troca disponível — combine no WhatsApp\./);
+  assert.match(app, /p\?\.saleType === "unique"/);
+  assert.match(product, uniquePolicy);
+  assert.match(product, /page\?\.dataset\.saleType === "unique" \|\| title\.startsWith\("Regata"\)/);
+  assert.match(product, /policyNote\.textContent = tradePolicy/);
 });
 
 test("cada imagem do inventário existe dentro da pasta imagens", () => {

@@ -55,21 +55,21 @@
     ? "P: ombro 47,5 cm, manga 21 cm, peito 51 cm, altura 73 cm; M: ombro 49 cm, manga 22 cm, peito 56 cm, altura 74 cm; G: ombro 52 cm, manga 21 cm, peito 58 cm, altura 76 cm; GG: ombro 56 cm, manga 22 cm, peito 62 cm, altura 79 cm; G1: ombro 58 cm, manga 25 cm, peito 63 cm, altura 76 cm"
     : "";
   const regataMeasurements = {
-    R01: "Busto 38 cm; cintura 36 cm; comprimento 51 cm; barra 42 cm",
-    R02: "Busto 44 cm; cintura 44 cm; comprimento 52 cm; barra 46 cm",
-    R03: "Busto 41 cm; cintura 38 cm; comprimento 54 cm; barra 42 cm",
-    R04: "Busto 35 cm; cintura 32 cm; comprimento 48 cm; barra 36 cm",
-    R05: "Busto 43 cm; cintura 42 cm; comprimento 55 cm; barra 52 cm",
-    R06: "Busto 45 cm; cintura 41 cm; comprimento 49 cm; barra 40 cm",
-    R07: "Busto 46 cm; cintura 46 cm; comprimento 57 cm; barra 48 cm",
-    R08: "Busto 38 cm; cintura 34 cm; comprimento 45 cm; barra 35 cm",
-    R09: "Busto 37 cm; cintura 31 cm; comprimento 51 cm; barra 38 cm",
-    R10: "Busto 36 cm; cintura 34 cm; comprimento 46 cm; barra 35 cm",
-    R11: "Busto 37 cm; cintura 35 cm; comprimento 41 cm; barra 35 cm",
-    R12: "Busto 38 cm; cintura 34 cm; comprimento 47 cm; barra 34 cm",
-    R13: "Busto 48 cm; cintura 44 cm; comprimento 56 cm; barra 47 cm",
-    R14: "Busto 52 cm; cintura 47 cm; comprimento 60 cm; barra 50 cm",
-    R15: "Busto 45 cm; cintura 43 cm; comprimento 60 cm; barra 50 cm",
+    R01: "Busto 76 cm; cintura 72 cm; comprimento 51 cm; barra 84 cm",
+    R02: "Busto 88 cm; cintura 88 cm; comprimento 52 cm; barra 92 cm",
+    R03: "Busto 82 cm; cintura 76 cm; comprimento 54 cm; barra 84 cm",
+    R04: "Busto 70 cm; cintura 64 cm; comprimento 48 cm; barra 72 cm",
+    R05: "Busto 86 cm; cintura 84 cm; comprimento 55 cm; barra 104 cm",
+    R06: "Busto 90 cm; cintura 82 cm; comprimento 49 cm; barra 80 cm",
+    R07: "Busto 92 cm; cintura 92 cm; comprimento 57 cm; barra 96 cm",
+    R08: "Busto 76 cm; cintura 68 cm; comprimento 45 cm; barra 70 cm",
+    R09: "Busto 74 cm; cintura 62 cm; comprimento 51 cm; barra 76 cm",
+    R10: "Busto 72 cm; cintura 68 cm; comprimento 46 cm; barra 70 cm",
+    R11: "Busto 74 cm; cintura 70 cm; comprimento 41 cm; barra 70 cm",
+    R12: "Busto 76 cm; cintura 68 cm; comprimento 47 cm; barra 68 cm",
+    R13: "Busto 96 cm; cintura 88 cm; comprimento 56 cm; barra 94 cm",
+    R14: "Busto 104 cm; cintura 94 cm; comprimento 60 cm; barra 100 cm",
+    R15: "Busto 90 cm; cintura 86 cm; comprimento 60 cm; barra 100 cm",
   };
   const regataCode = title.match(/R\d{2}/)?.[0];
   const measurementsText = measurements || shirtMeasurements || regataMeasurements[regataCode] || "";
@@ -77,9 +77,21 @@
     const specs = document.createElement("div");
     specs.className = "product-page__specs";
     if (material) specs.innerHTML += `<p><strong>Material:</strong> ${material}</p>`;
-    if (measurementsText) specs.innerHTML += `<p><strong>Medidas:</strong> ${measurementsText}</p>`;
+    if (measurementsText) {
+      const measurementsLabel = regataCode
+        ? "Circunferência aproximada (medida frontal × 2; comprimento mantido):"
+        : "Medidas:";
+      specs.innerHTML += `<p><strong>${measurementsLabel}</strong> ${measurementsText}</p>`;
+    }
     document.querySelector(".product-page__desc")?.after(specs);
   }
+
+  const isUnique = page?.dataset.saleType === "unique" || title.startsWith("Regata");
+  const tradePolicy = isUnique
+    ? "Peça única de queima: sem troca, porque não existe outra igual para substituir. Confira fotos e medidas antes de fechar. Nas peças que não forem únicas, a troca funciona normalmente. Em caso de defeito, fale com a gente no atendimento."
+    : "Troca disponível — combine no WhatsApp. Em caso de defeito, fale com a gente no atendimento.";
+  const policyNote = document.querySelector(".product-page__note");
+  if (policyNote) policyNote.textContent = tradePolicy;
 
   const directUrl = new URL(window.location.href);
   directUrl.search = "";

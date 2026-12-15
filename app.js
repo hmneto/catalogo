@@ -115,6 +115,12 @@ function isUnavailable(p) {
   return p.status === "sold";
 }
 
+function getTradePolicy(p) {
+  return p?.saleType === "unique"
+    ? "Peça única de queima: sem troca, porque não existe outra igual para substituir. Confira fotos e medidas antes de fechar. Nas peças que não forem únicas, a troca funciona normalmente. Em caso de defeito, fale com a gente no atendimento."
+    : "Troca disponível — combine no WhatsApp. Em caso de defeito, fale com a gente no atendimento.";
+}
+
 function getBadgeMarkup(p) {
   const badge = p.badge ? `<span class="badge">${p.badge}</span>` : "";
   const status = getStatusLabel(p.status);
@@ -346,7 +352,8 @@ function updateDetailContent() {
   renderProductGallery(p);
   updateDetailImage(p);
   detailTitle.textContent = p.name;
-  detailDesc.textContent = p.measurements ? `${p.desc} Medidas: ${p.measurements}.` : p.desc;
+  const detailText = p.measurements ? `${p.desc} Medidas: ${p.measurements}.` : p.desc;
+  detailDesc.textContent = `${detailText} ${getTradePolicy(p)}`;
   detailPrice.innerHTML = priceMarkup(p);
 
   const detailBadgeText = [p.badge, getStatusLabel(p.status)].filter(Boolean).join(" · ");
