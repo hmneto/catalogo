@@ -138,7 +138,9 @@ test("a página inicial usa os textos confirmados e não oferece meios removidos
     "Atendimento direto pelo WhatsApp: segunda a sexta, das 9h às 17h.",
     "Entrega na região de Belo Horizonte, combinada pelo WhatsApp. Não trabalhamos com retirada. Prazo e valor da entrega são confirmados no atendimento, de segunda a sexta, das 9h às 17h.",
     "Pagamento via Pix. A chave é informada no atendimento pelo WhatsApp, após a confirmação da peça.",
-    "Peça única de queima: sem troca, porque não existe outra igual para substituir. Confira fotos e medidas antes de fechar. Nas peças que não forem únicas, a troca funciona normalmente. Em caso de defeito, fale com a gente no atendimento.",
+    "Peça única: sem troca por tamanho, cor ou modelo, porque não existe outra igual para substituir. Confira fotos e medidas antes de fechar.",
+    "Peças que não forem únicas: troca em até 7 dias, combinada pelo WhatsApp. Como a entrega é só na região de Belo Horizonte, buscamos a peça.",
+    "Defeito: fale no atendimento que resolvemos.",
   ]) assert.match(index, new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   assert.doesNotMatch(index, /Instagram|instagram|cartão|dinheiro/);
   assert.match(index, /Procuro%3A%20informar/);
@@ -150,9 +152,11 @@ test("a página inicial usa os textos confirmados e não oferece meios removidos
 test("a política de troca é condicional à peça única", () => {
   const app = read("app.js");
   const product = read("product.js");
-  const uniquePolicy = /Peça única de queima: sem troca, porque não existe outra igual para substituir\./;
+  const uniquePolicy = /Peça única: sem troca por tamanho, cor ou modelo, porque não existe outra igual para substituir\./;
   assert.match(app, uniquePolicy);
-  assert.match(app, /Troca disponível — combine no WhatsApp\./);
+  assert.match(app, /Peças que não forem únicas: troca em até 7 dias, combinada pelo WhatsApp\./);
+  assert.match(app, /Como a entrega é só na região de Belo Horizonte, buscamos a peça\./);
+  assert.match(product, /Defeito: fale no atendimento que resolvemos\./);
   assert.match(app, /p\?\.saleType === "unique"/);
   assert.match(product, uniquePolicy);
   assert.match(product, /page\?\.dataset\.saleType === "unique" \|\| title\.startsWith\("Regata"\)/);

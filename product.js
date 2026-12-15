@@ -88,8 +88,8 @@
 
   const isUnique = page?.dataset.saleType === "unique" || title.startsWith("Regata");
   const tradePolicy = isUnique
-    ? "Peça única de queima: sem troca, porque não existe outra igual para substituir. Confira fotos e medidas antes de fechar. Nas peças que não forem únicas, a troca funciona normalmente. Em caso de defeito, fale com a gente no atendimento."
-    : "Troca disponível — combine no WhatsApp. Em caso de defeito, fale com a gente no atendimento.";
+    ? "Peça única: sem troca por tamanho, cor ou modelo, porque não existe outra igual para substituir. Confira fotos e medidas antes de fechar. Defeito: fale no atendimento que resolvemos."
+    : "Peças que não forem únicas: troca em até 7 dias, combinada pelo WhatsApp. Como a entrega é só na região de Belo Horizonte, buscamos a peça. Defeito: fale no atendimento que resolvemos.";
   const policyNote = document.querySelector(".product-page__note");
   if (policyNote) policyNote.textContent = tradePolicy;
 
