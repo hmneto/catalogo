@@ -15,25 +15,32 @@
   const gallery = document.querySelector(".product-page__gallery");
   if (!button || !title || !price || !visual || !mainImage || !gallery) return;
 
+  const productCode = title.match(/R\d{2}/)?.[0];
+  if (productCode === "R09") {
+    gallery.querySelectorAll("img").forEach((image) => {
+      const src = image.getAttribute("src") || "";
+      if (src.endsWith("/regata-09-p.jpg")) image.remove();
+    });
+  }
   const videoSources = {
     R09: "../../videos/regatas/regata-r09-giro-360-pacote-sem-audio.mp4",
   };
-  const productCode = title.match(/R\d{2}/)?.[0];
   const videoSrc = page?.dataset.video?.trim() || videoSources[productCode];
+  let productVideo = null;
   if (videoSrc && !visual.querySelector(".product-page__video")) {
-    const video = document.createElement("video");
-    video.className = "product-page__video";
-    video.controls = true;
-    video.playsInline = true;
-    video.loop = true;
-    video.autoplay = true;
-    video.muted = true;
-    video.preload = "metadata";
-    video.poster = mainImage.src;
-    video.setAttribute("aria-label", `${title} - vídeo`);
-    video.src = videoSrc;
-    gallery.after(video);
-    video.play().catch(() => {});
+    productVideo = document.createElement("video");
+    productVideo.className = "product-page__video";
+    productVideo.controls = true;
+    productVideo.playsInline = true;
+    productVideo.loop = true;
+    productVideo.autoplay = true;
+    productVideo.muted = true;
+    productVideo.preload = "metadata";
+    productVideo.poster = mainImage.src;
+    productVideo.setAttribute("aria-label", `${title} - vídeo`);
+    productVideo.src = videoSrc;
+    gallery.after(productVideo);
+    productVideo.play().catch(() => {});
   }
 
   const productSlug = window.location.pathname.split("/").filter(Boolean).pop() || "";
@@ -208,6 +215,20 @@
 
   const thumbs = [...gallery.querySelectorAll(".product-page__thumb")];
   if (thumbs[0]) thumbs[0].classList.add("active");
+  if (productVideo) {
+    const videoThumb = document.createElement("button");
+    videoThumb.type = "button";
+    videoThumb.className = "product-page__thumb product-page__thumb--video";
+    videoThumb.setAttribute("aria-label", "Selecionar vídeo da peça");
+    videoThumb.innerHTML = '<span aria-hidden="true">▶</span><span>Vídeo</span>';
+    videoThumb.addEventListener("click", () => {
+      gallery.querySelectorAll(".product-page__thumb").forEach((item) => item.classList.remove("active"));
+      videoThumb.classList.add("active");
+      productVideo.scrollIntoView({ behavior: "smooth", block: "center" });
+      productVideo.play().catch(() => {});
+    });
+    gallery.appendChild(videoThumb);
+  }
   mainImage.addEventListener("click", () => openLightbox(mainImage.src, mainImage.alt));
   lightboxImg.addEventListener("dblclick", (event) => {
     event.preventDefault();

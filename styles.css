@@ -624,6 +624,17 @@ nav a:hover { color: var(--accent); }
   display: block;
 }
 
+.detail-modal__thumb--video,
+.product-page__thumb--video {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--accent-dark);
+  font-size: .72rem;
+  font-weight: 700;
+}
+
 .detail-modal__body {
   padding: 24px;
   padding-bottom: max(24px, env(safe-area-inset-bottom));

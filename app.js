@@ -185,6 +185,21 @@ function renderProductGallery(p) {
     });
     detailGallery.appendChild(button);
   });
+  if (p.video) {
+    const videoButton = document.createElement("button");
+    videoButton.type = "button";
+    videoButton.className = "detail-modal__thumb detail-modal__thumb--video";
+    videoButton.setAttribute("aria-label", "Selecionar vídeo da peça");
+    videoButton.innerHTML = '<span aria-hidden="true">▶</span><span>Vídeo</span>';
+    videoButton.addEventListener("click", (event) => {
+      event.stopPropagation();
+      detailGallery.querySelectorAll(".detail-modal__thumb").forEach((item) => item.classList.remove("active"));
+      videoButton.classList.add("active");
+      detailVideo?.scrollIntoView({ behavior: "smooth", block: "center" });
+      detailVideo?.play().catch(() => {});
+    });
+    detailGallery.appendChild(videoButton);
+  }
 }
 
 function updateDetailImage(p) {
