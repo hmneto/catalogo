@@ -26,11 +26,14 @@
     video.controls = true;
     video.playsInline = true;
     video.loop = true;
+    video.autoplay = true;
+    video.muted = true;
     video.preload = "metadata";
     video.poster = mainImage.src;
     video.setAttribute("aria-label", `${title} - vídeo`);
     video.src = videoSrc;
     gallery.after(video);
+    video.play().catch(() => {});
   }
 
   const productSlug = window.location.pathname.split("/").filter(Boolean).pop() || "";

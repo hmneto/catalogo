@@ -353,9 +353,16 @@ function updateDetailContent() {
   updateDetailImage(p);
   if (detailVideo) {
     detailVideo.hidden = !p.video;
+    detailVideo.autoplay = Boolean(p.video);
+    detailVideo.muted = true;
+    detailVideo.loop = true;
     detailVideo.poster = p.video ? assetUrl(p.cover || p.file) : "";
     detailVideo.src = p.video ? assetUrl(p.video) : "";
-    if (!p.video) detailVideo.load();
+    if (p.video) {
+      detailVideo.play().catch(() => {});
+    } else {
+      detailVideo.load();
+    }
   }
   detailTitle.textContent = p.name;
   const detailText = p.measurements ? `${p.desc} Medidas: ${p.measurements}.` : p.desc;
