@@ -594,6 +594,7 @@ nav a:hover { color: var(--accent); }
 }
 
 .detail-modal__video[hidden] { display: none; }
+.product-page__video[hidden] { display: none; }
 
 .detail-modal__thumb {
   flex: 0 0 64px;

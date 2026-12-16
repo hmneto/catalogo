@@ -33,14 +33,13 @@
     productVideo.controls = true;
     productVideo.playsInline = true;
     productVideo.loop = true;
-    productVideo.autoplay = true;
     productVideo.muted = true;
     productVideo.preload = "metadata";
     productVideo.poster = mainImage.src;
     productVideo.setAttribute("aria-label", `${title} - vídeo`);
     productVideo.src = videoSrc;
-    gallery.after(productVideo);
-    productVideo.play().catch(() => {});
+    mainImage.after(productVideo);
+    productVideo.hidden = true;
   }
 
   const productSlug = window.location.pathname.split("/").filter(Boolean).pop() || "";
@@ -208,6 +207,11 @@
     thumb.addEventListener("click", () => {
       mainImage.src = image.src;
       mainImage.alt = image.alt;
+      mainImage.hidden = false;
+      if (productVideo) {
+        productVideo.hidden = true;
+        productVideo.pause();
+      }
       gallery.querySelectorAll(".product-page__thumb").forEach((item) => item.classList.remove("active"));
       thumb.classList.add("active");
     });
@@ -224,7 +228,8 @@
     videoThumb.addEventListener("click", () => {
       gallery.querySelectorAll(".product-page__thumb").forEach((item) => item.classList.remove("active"));
       videoThumb.classList.add("active");
-      productVideo.scrollIntoView({ behavior: "smooth", block: "center" });
+      mainImage.hidden = true;
+      productVideo.hidden = false;
       productVideo.play().catch(() => {});
     });
     gallery.appendChild(videoThumb);

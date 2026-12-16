@@ -195,7 +195,8 @@ function renderProductGallery(p) {
       event.stopPropagation();
       detailGallery.querySelectorAll(".detail-modal__thumb").forEach((item) => item.classList.remove("active"));
       videoButton.classList.add("active");
-      detailVideo?.scrollIntoView({ behavior: "smooth", block: "center" });
+      detailImg.hidden = true;
+      detailVideo.hidden = false;
       detailVideo?.play().catch(() => {});
     });
     detailGallery.appendChild(videoButton);
@@ -207,6 +208,11 @@ function updateDetailImage(p) {
   currentImageIndex = Math.max(0, Math.min(currentImageIndex, images.length - 1));
   detailImg.src = assetUrl(images[currentImageIndex]);
   detailImg.alt = `${p.name} - foto ${currentImageIndex + 1}`;
+  detailImg.hidden = false;
+  if (detailVideo) {
+    detailVideo.hidden = true;
+    detailVideo.pause();
+  }
   detailGallery.querySelectorAll(".detail-modal__thumb").forEach((button, index) => {
     button.classList.toggle("active", index === currentImageIndex);
   });
@@ -367,8 +373,8 @@ function updateDetailContent() {
   renderProductGallery(p);
   updateDetailImage(p);
   if (detailVideo) {
-    detailVideo.hidden = !p.video;
-    detailVideo.autoplay = Boolean(p.video);
+    detailVideo.hidden = true;
+    detailVideo.autoplay = false;
     detailVideo.muted = true;
     detailVideo.loop = true;
     detailVideo.poster = p.video ? assetUrl(p.cover || p.file) : "";
