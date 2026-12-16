@@ -196,6 +196,8 @@ test("o vídeo da R09 está ligado às visualizações do catálogo", () => {
   assert.match(read("index.html"), /id="detailVideo"[^>]*loop[^>]*muted/);
   assert.match(read("app.js"), /detailImg\.hidden = true/);
   assert.match(read("app.js"), /detailVideo\.hidden = false/);
+  assert.match(read("styles.css"), /\.detail-modal__image-wrapper img\[hidden\]/);
+  assert.match(read("styles.css"), /\.product-page__visual > img\[hidden\]/);
 });
 
 test("as regatas simuladas têm URLs limpas e redirecionamentos legados", () => {

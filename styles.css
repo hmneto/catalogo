@@ -573,6 +573,13 @@ nav a:hover { color: var(--accent); }
   user-select: none;
 }
 
+.detail-modal__image-wrapper img[hidden],
+.detail-modal__image-wrapper video[hidden],
+.product-page__visual > img[hidden],
+.product-page__video[hidden] {
+  display: none !important;
+}
+
 .detail-modal__gallery {
   display: none;
   gap: 8px;
@@ -594,7 +601,6 @@ nav a:hover { color: var(--accent); }
 }
 
 .detail-modal__video[hidden] { display: none; }
-.product-page__video[hidden] { display: none; }
 
 .detail-modal__thumb {
   flex: 0 0 64px;
