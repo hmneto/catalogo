@@ -16,6 +16,7 @@ const detailBuyBtn = document.getElementById("detailBuyBtn");
 const detailBadge = document.getElementById("detailBadge");
 const detailImageWrapper = document.getElementById("detailImageWrapper");
 const detailGallery = document.getElementById("detailGallery");
+const detailVideo = document.getElementById("detailVideo");
 const detailContent = document.getElementById("detailContent");
 const detailShareBtn = document.getElementById("detailShareBtn");
 const detailShareStatus = document.getElementById("detailShareStatus");
@@ -350,6 +351,12 @@ function updateDetailContent() {
   currentImageIndex = 0;
   renderProductGallery(p);
   updateDetailImage(p);
+  if (detailVideo) {
+    detailVideo.hidden = !p.video;
+    detailVideo.poster = p.video ? assetUrl(p.cover || p.file) : "";
+    detailVideo.src = p.video ? assetUrl(p.video) : "";
+    if (!p.video) detailVideo.load();
+  }
   detailTitle.textContent = p.name;
   const detailText = p.measurements ? `${p.desc} Medidas: ${p.measurements}.` : p.desc;
   detailDesc.textContent = `${detailText} ${getTradePolicy(p)}`;

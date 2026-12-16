@@ -106,6 +106,9 @@ test("os campos opcionais de medidas e material existem sem valores inventados",
   assert.equal(regatas.find((product) => product.name.endsWith("R03")).measurements, "Busto 82 cm; cintura 76 cm; comprimento 54 cm; barra 84 cm");
   assert.match(read("product.js"), /Circunferência aproximada \(medida frontal × 2; comprimento mantido\)/);
   assert.match(regatas.find((product) => product.name.endsWith("R14")).measurements, /Busto 104 cm/);
+  const r09 = regatas.find((product) => product.name.endsWith("R09"));
+  assert.equal(r09.video, "videos/regatas/regata-r09-giro-360-pacote-sem-audio.mp4");
+  assert.equal(exists(r09.video), true);
   assert.match(read("product.js"), /shirtMeasurements/);
   assert.match(read("product.js"), /regataMeasurements/);
   assert.match(read("product.js"), /Circunferência aproximada \(medida frontal × 2; comprimento mantido\)/);
@@ -174,6 +177,13 @@ test("cada imagem do inventário existe dentro da pasta imagens", () => {
   }
 
   assert.deepEqual(missing, []);
+});
+
+test("o vídeo da R09 está ligado às visualizações do catálogo", () => {
+  assert.match(read("product.js"), /product-page__video/);
+  assert.match(read("product.js"), /regata-r09-giro-360-pacote-sem-audio\.mp4/);
+  assert.match(read("app.js"), /detailVideo/);
+  assert.match(read("index.html"), /id="detailVideo"/);
 });
 
 test("as regatas simuladas têm URLs limpas e redirecionamentos legados", () => {

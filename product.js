@@ -15,6 +15,23 @@
   const gallery = document.querySelector(".product-page__gallery");
   if (!button || !title || !price || !visual || !mainImage || !gallery) return;
 
+  const videoSources = {
+    R09: "../../videos/regatas/regata-r09-giro-360-pacote-sem-audio.mp4",
+  };
+  const productCode = title.match(/R\d{2}/)?.[0];
+  const videoSrc = page?.dataset.video?.trim() || videoSources[productCode];
+  if (videoSrc && !visual.querySelector(".product-page__video")) {
+    const video = document.createElement("video");
+    video.className = "product-page__video";
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.poster = mainImage.src;
+    video.setAttribute("aria-label", `${title} - vídeo`);
+    video.src = videoSrc;
+    gallery.after(video);
+  }
+
   const productSlug = window.location.pathname.split("/").filter(Boolean).pop() || "";
   const soldSlugs = new Set(["bolsa-com-pompom-nude-10"]);
   const status = soldSlugs.has(productSlug) ? "sold" : (page?.dataset.status || "available");

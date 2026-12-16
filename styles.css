@@ -582,6 +582,19 @@ nav a:hover { color: var(--accent); }
   scrollbar-width: thin;
 }
 
+.detail-modal__video,
+.product-page__video {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  margin: 12px 0 0;
+  border-radius: 14px;
+  background: #f2ece1;
+  object-fit: contain;
+}
+
+.detail-modal__video[hidden] { display: none; }
+
 .detail-modal__thumb {
   flex: 0 0 64px;
   width: 64px;
@@ -814,6 +827,7 @@ nav a:hover { color: var(--accent); }
 .product-page__visual { position: relative; }
 .product-page__visual > img { cursor: zoom-in; touch-action: manipulation; }
 .product-page__gallery { align-items: center; flex-wrap: wrap; }
+.product-page__video { max-height: 520px; }
 .product-page__thumb {
   width: 64px;
   height: 64px;
