@@ -25,6 +25,7 @@
     video.className = "product-page__video";
     video.controls = true;
     video.playsInline = true;
+    video.loop = true;
     video.preload = "metadata";
     video.poster = mainImage.src;
     video.setAttribute("aria-label", `${title} - vídeo`);

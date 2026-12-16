@@ -182,8 +182,9 @@ test("cada imagem do inventário existe dentro da pasta imagens", () => {
 test("o vídeo da R09 está ligado às visualizações do catálogo", () => {
   assert.match(read("product.js"), /product-page__video/);
   assert.match(read("product.js"), /regata-r09-giro-360-pacote-sem-audio\.mp4/);
+  assert.match(read("product.js"), /video\.loop = true/);
   assert.match(read("app.js"), /detailVideo/);
-  assert.match(read("index.html"), /id="detailVideo"/);
+  assert.match(read("index.html"), /id="detailVideo"[^>]*loop/);
 });
 
 test("as regatas simuladas têm URLs limpas e redirecionamentos legados", () => {
