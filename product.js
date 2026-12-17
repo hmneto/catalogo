@@ -13,6 +13,55 @@
   const page = document.querySelector(".product-page");
   const mainImage = visual?.querySelector(":scope > img");
   const gallery = document.querySelector(".product-page__gallery");
+  function normalizeProductPart(value) {
+    return String(value || "produto")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/gi, "-")
+      .replace(/^-|-$/g, "")
+      .toLowerCase();
+  }
+
+  function getStaticProductId(product) {
+    const name = normalizeProductPart(product.slug || product.name);
+    const file = normalizeProductPart((product.file || "produto").split("/").pop().replace(/\.[^.]+$/, ""))
+      .replace(/-simulacao(?=-|$)/gi, "");
+    return `${name}-${file}`;
+  }
+
+  function addProductNavigation() {
+    if (!page || page.querySelector(".product-page__navigation")) return;
+    const catalogProducts = typeof products !== "undefined" ? products : [];
+    const currentId = window.location.pathname.match(/\/produto\/([^/]+)\/?$/)?.[1];
+    const currentProduct = catalogProducts.find((product) => getStaticProductId(product) === currentId);
+    if (!currentProduct) return;
+
+    const categoryProducts = catalogProducts.filter((product) => !product.archived && product.tag === currentProduct.tag);
+    const currentIndex = categoryProducts.findIndex((product) => getStaticProductId(product) === currentId);
+    if (currentIndex < 0) return;
+
+    const navigation = document.createElement("nav");
+    navigation.className = "product-page__navigation";
+    navigation.setAttribute("aria-label", "Navegação entre produtos da categoria");
+
+    const makeLink = (label, product, hidden) => {
+      const link = document.createElement("a");
+      link.className = "product-page__navigation-link";
+      link.textContent = label;
+      link.href = `/produto/${getStaticProductId(product)}/`;
+      link.hidden = hidden;
+      link.setAttribute("aria-hidden", hidden ? "true" : "false");
+      return link;
+    };
+
+    navigation.append(
+      makeLink("Anterior", categoryProducts[currentIndex - 1] || currentProduct, currentIndex === 0),
+      makeLink("Próxima", categoryProducts[currentIndex + 1] || currentProduct, currentIndex === categoryProducts.length - 1),
+    );
+    page.querySelector(".product-page__card")?.after(navigation);
+  }
+
+  addProductNavigation();
   if (!button || !title || !price || !visual || !mainImage || !gallery) return;
 
   const productCode = title.match(/R\d{2}/)?.[0];

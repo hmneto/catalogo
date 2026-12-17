@@ -113,7 +113,7 @@ test("os campos opcionais de medidas e material existem sem valores inventados",
   const r09 = regatas.find((product) => product.name.endsWith("R09"));
   assert.equal(r09.video, "videos/regatas/regata-r09-giro-360-pacote-sem-audio.mp4");
   assert.equal(exists(r09.video), true);
-  assert.deepEqual(r09.images, [
+  assert.deepEqual(Array.from(r09.images), [
     "imagens/regatas/regata-09-p-1.jpg",
     "imagens/regatas/regata-09-p-2.jpg",
     "imagens/regatas/regata-09-p-3.jpg",
@@ -190,6 +190,7 @@ test("cada imagem do inventário existe dentro da pasta imagens", () => {
 });
 
 test("o vídeo da R09 está ligado às visualizações do catálogo", () => {
+  const regatas = loadProducts().filter((product) => product.tag === "regata");
   assert.match(read("product.js"), /product-page__video/);
   assert.match(read("product.js"), /regata-r09-giro-360-pacote-sem-audio\.mp4/);
   const r07 = regatas.find((product) => product.name.endsWith("R07"));
@@ -255,8 +256,8 @@ test("o vídeo da R09 está ligado às visualizações do catálogo", () => {
     "imagens/regatas/regata-15-g-simulacao-3.jpg",
     "imagens/regatas/regata-15-g-simulacao-4.jpg",
   ]));
-  assert.match(read("product.js"), /video\.loop = true/);
-  assert.match(read("product.js"), /video\.muted = true/);
+  assert.match(read("product.js"), /productVideo\.loop = true/);
+  assert.match(read("product.js"), /productVideo\.muted = true/);
   assert.match(read("product.js"), /product-page__thumb--video/);
   assert.match(read("product.js"), /regata-r07-giro-360-pacote-sem-audio\.mp4/);
   assert.match(read("product.js"), /regata-r04-giro-360-pacote-sem-audio\.mp4/);
@@ -310,6 +311,49 @@ test("os slugs legados conhecidos apontam para páginas atuais", () => {
     assert.match(source, new RegExp(`location\\.replace\\(\\"https://cabidedamoda\\.com\\.br${redirect.to}`));
   }
   assert.equal(redirects.find((item) => item.from.includes("regata-verde-canelada-r01"))?.to, "/produto/regata-viscolycra-p-r01-regata-01-p/");
+});
+
+test("as páginas de produto têm navegação por categoria sem alterar a galeria", () => {
+  const productScript = read("product.js");
+  assert.match(productScript, /product-page__navigation/);
+  assert.match(productScript, /categoryProducts = catalogProducts\.filter/);
+  assert.match(productScript, /makeLink\("Anterior"/);
+  assert.match(productScript, /makeLink\("Próxima"/);
+  assert.match(productScript, /currentIndex === 0/);
+  assert.match(productScript, /currentIndex === categoryProducts\.length - 1/);
+  assert.match(read("styles.css"), /\.product-page__navigation-link[\s\S]*min-height: 44px/);
+
+  for (const entry of fs.readdirSync(path.join(ROOT, "produto"), { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const relative = `produto/${entry.name}/index.html`;
+    if (!exists(relative) || !read(relative).includes('<main class="product-page"')) continue;
+    assert.match(read(relative), /<script src="\.\.\/\.\.\/products\.js\?v=1\.9"><\/script>/, relative);
+  }
+});
+
+test("a regra de troca e o contato ficam no rodapé de todas as páginas", () => {
+  const footerTexts = [
+    "Peça única: sem troca por tamanho, cor ou modelo, porque não existe outra igual para substituir. Confira fotos e medidas antes de fechar.",
+    "Peças que não forem únicas: troca em até 7 dias, combinada pelo WhatsApp. Como a entrega é só na região de Belo Horizonte, buscamos a peça.",
+    "Defeito: fale no atendimento que resolvemos.",
+  ];
+  const pages = ["index.html"];
+  for (const directory of ["categoria", "produto"]) {
+    for (const entry of fs.readdirSync(path.join(ROOT, directory), { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const relative = `${directory}/${entry.name}/index.html`;
+      if (exists(relative) && read(relative).includes("<footer id=\"contato\">")) pages.push(relative);
+    }
+  }
+
+  assert.equal(pages.length, 74);
+  for (const relative of pages) {
+    const html = read(relative);
+    assert.match(html, /<footer id="contato">/, relative);
+    assert.match(html, /Falar no WhatsApp/, relative);
+    for (const text of footerTexts) assert.match(html, new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), relative);
+    assert.doesNotMatch(html, /peça única de queima/i, relative);
+  }
 });
 
 test("cada produto tem página estática, canonical e imagem principal", () => {
@@ -396,7 +440,7 @@ test("todas as páginas de produto têm botão padronizado e copiar link", () =>
     const html = read(`produto/${productId(product)}/index.html`);
     assert.match(html, /product-page__share/);
     assert.match(html, /Comprar via WhatsApp/);
-    assert.doesNotMatch(html, /Falar no WhatsApp/);
+    assert.match(html, /Falar no WhatsApp/);
     assert.doesNotMatch(html, /Confirme disponibilidade, entrega, pagamento e demais detalhes/);
   }
 });
