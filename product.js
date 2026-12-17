@@ -16,13 +16,19 @@
   if (!button || !title || !price || !visual || !mainImage || !gallery) return;
 
   const productCode = title.match(/R\d{2}/)?.[0];
-  if (productCode === "R09") {
+  const storyboardImages = {
+    R07: "regata-07-gg-simulacao.png",
+    R09: "regata-09-p.jpg",
+  };
+  const storyboardImage = storyboardImages[productCode];
+  if (storyboardImage) {
     gallery.querySelectorAll("img").forEach((image) => {
       const src = image.getAttribute("src") || "";
-      if (src.endsWith("/regata-09-p.jpg")) image.remove();
+      if (src.endsWith(`/${storyboardImage}`)) image.remove();
     });
   }
   const videoSources = {
+    R07: "../../videos/regatas/regata-r07-giro-360-pacote-sem-audio.mp4",
     R09: "../../videos/regatas/regata-r09-giro-360-pacote-sem-audio.mp4",
   };
   const videoSrc = page?.dataset.video?.trim() || videoSources[productCode];

@@ -188,9 +188,19 @@ test("cada imagem do inventário existe dentro da pasta imagens", () => {
 test("o vídeo da R09 está ligado às visualizações do catálogo", () => {
   assert.match(read("product.js"), /product-page__video/);
   assert.match(read("product.js"), /regata-r09-giro-360-pacote-sem-audio\.mp4/);
+  const r07 = regatas.find((product) => product.name.endsWith("R07"));
+  assert.equal(r07.video, "videos/regatas/regata-r07-giro-360-pacote-sem-audio.mp4");
+  assert.equal(exists(r07.video), true);
+  assert.deepEqual(JSON.stringify(r07.images), JSON.stringify([
+    "imagens/regatas/regata-07-gg-simulacao-1.jpg",
+    "imagens/regatas/regata-07-gg-simulacao-2.jpg",
+    "imagens/regatas/regata-07-gg-simulacao-3.jpg",
+    "imagens/regatas/regata-07-gg-simulacao-4.jpg",
+  ]));
   assert.match(read("product.js"), /video\.loop = true/);
   assert.match(read("product.js"), /video\.muted = true/);
   assert.match(read("product.js"), /product-page__thumb--video/);
+  assert.match(read("product.js"), /regata-r07-giro-360-pacote-sem-audio\.mp4/);
   assert.match(read("app.js"), /detailVideo/);
   assert.match(read("app.js"), /detail-modal__thumb--video/);
   assert.match(read("index.html"), /id="detailVideo"[^>]*loop[^>]*muted/);
