@@ -22,6 +22,7 @@
     R10: "regata-10-p.jpg",
     R12: "regata-12-p.jpg",
     R13: "regata-13-gg-simulacao.png",
+    R15: "regata-15-g-simulacao.png",
   };
   const storyboardImage = storyboardImages[productCode];
   if (storyboardImage) {
@@ -36,6 +37,7 @@
     R10: "../../videos/regatas/regata-r10-giro-360-pacote-sem-audio.mp4",
     R12: "../../videos/regatas/regata-r12-giro-360-pacote-sem-audio.mp4",
     R13: "../../videos/regatas/regata-r13-giro-360-pacote-v3-sem-audio.mp4",
+    R15: "../../videos/regatas/regata-r15-giro-360-pacote-sem-audio.mp4",
   };
   const videoSrc = page?.dataset.video?.trim() || videoSources[productCode];
   let productVideo = null;
