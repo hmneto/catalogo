@@ -1,0 +1,57 @@
+[
+  {
+    "from": "/produto/bolsa-trancada-caramelo-ossigomi-23/",
+    "to": "/produto/bolsa-trancada-caramelo-23/",
+    "reason": "correção de slug histórico"
+  },
+  {
+    "from": "/produto/kit-brincos-perolas-40/",
+    "to": "/produto/piranha-flor-com-perola-40/",
+    "reason": "slug antigo do item 40"
+  },
+  {
+    "from": "/produto/regata-com-decote-quadrado-g-r06-regata-06-g-simulacao/",
+    "to": "/produto/regata-com-decote-quadrado-g-r06-regata-06-g/",
+    "reason": "slug antigo com -simulacao"
+  },
+  {
+    "from": "/produto/regata-de-malha-fria-g-r15-regata-15-g-simulacao/",
+    "to": "/produto/regata-de-malha-fria-g-r15-regata-15-g/",
+    "reason": "slug antigo com -simulacao"
+  },
+  {
+    "from": "/produto/regata-de-poliamida-com-alca-larga-gg-r07-regata-07-gg-simulacao/",
+    "to": "/produto/regata-de-poliamida-com-alca-larga-gg-r07-regata-07-gg/",
+    "reason": "slug antigo com -simulacao"
+  },
+  {
+    "from": "/produto/regata-de-poliamida-gg-r13-regata-13-gg-simulacao/",
+    "to": "/produto/regata-de-poliamida-gg-r13-regata-13-gg/",
+    "reason": "slug antigo com -simulacao"
+  },
+  {
+    "from": "/produto/regata-de-poliamida-gg-r14-regata-14-gg-simulacao/",
+    "to": "/produto/regata-de-poliamida-gg-r14-regata-14-gg/",
+    "reason": "slug antigo com -simulacao"
+  },
+  {
+    "from": "/produto/regata-verde-canelada-r01/",
+    "to": "/produto/regata-viscolycra-p-r01-regata-01-p/",
+    "reason": "slug antigo do R01"
+  },
+  {
+    "from": "/produto/regata-viscolycra-com-alca-larga-g-r05-regata-05-g-simulacao/",
+    "to": "/produto/regata-viscolycra-com-alca-larga-g-r05-regata-05-g/",
+    "reason": "slug antigo com -simulacao"
+  },
+  {
+    "from": "/produto/regata-viscolycra-com-alca-larga-gg-r02-regata-02-gg-simulacao/",
+    "to": "/produto/regata-viscolycra-com-alca-larga-gg-r02-regata-02-gg/",
+    "reason": "slug antigo com -simulacao"
+  },
+  {
+    "from": "/produto/regata-viscolycra-com-cava-americana-g-r03-regata-03-g-simulacao/",
+    "to": "/produto/regata-viscolycra-com-cava-americana-g-r03-regata-03-g/",
+    "reason": "slug antigo com -simulacao"
+  }
+]

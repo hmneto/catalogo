@@ -3,6 +3,9 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "test": "node --test tests/catalog-regression.test.js"
+    "test": "node --test tests/catalog-regression.test.js",
+    "generate:sitemap": "node scripts/generate-sitemap.js",
+    "generate:redirects": "node scripts/generate-redirects.js",
+    "generate:catalog-routes": "npm run generate:sitemap && npm run generate:redirects"
   }
 }

@@ -1,0 +1,17 @@
+[
+  {
+    "from": "/produto/regata-verde-canelada-r01/",
+    "to": "/produto/regata-viscolycra-p-r01-regata-01-p/",
+    "reason": "slug antigo do R01"
+  },
+  {
+    "from": "/produto/kit-brincos-perolas-40/",
+    "to": "/produto/piranha-flor-com-perola-40/",
+    "reason": "slug antigo do item 40"
+  },
+  {
+    "from": "/produto/bolsa-trancada-caramelo-ossigomi-23/",
+    "to": "/produto/bolsa-trancada-caramelo-23/",
+    "reason": "correção de slug histórico"
+  }
+]

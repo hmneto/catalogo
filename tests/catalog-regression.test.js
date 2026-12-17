@@ -51,6 +51,10 @@ function productImages(product) {
   return [product.file];
 }
 
+function loadRedirects() {
+  return JSON.parse(read("redirects.json"));
+}
+
 test("o inventário tem produtos e categorias esperadas", () => {
   const products = loadProducts();
   assert.equal(products.length, 65);
@@ -282,6 +286,30 @@ test("as regatas simuladas têm URLs limpas e redirecionamentos legados", () => 
     assert.match(legacyPage, new RegExp(`url=https://cabidedamoda\\.com\\.br/produto/${cleanId}/`));
   }
   assert.doesNotMatch(read("sitemap.xml"), /simulacao/i);
+});
+
+test("o sitemap é gerado do inventário visível e cada URL tem lastmod", () => {
+  const sitemap = read("sitemap.xml");
+  const urls = [...sitemap.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>\s*<\/url>/g)];
+  assert.equal(urls.length, 72);
+  assert.equal(new Set(urls.map(([, url]) => url)).size, 72);
+  assert.equal(urls.filter(([, url]) => /\/categoria\//.test(url)).length, 7);
+  assert.equal(urls.filter(([, url]) => /\/produto\//.test(url)).length, 64);
+  assert.ok(urls.every(([, , lastmod]) => /^\d{4}-\d{2}-\d{2}$/.test(lastmod)));
+  assert.doesNotMatch(sitemap, /bermuda-de-academia/i);
+});
+
+test("os slugs legados conhecidos apontam para páginas atuais", () => {
+  const redirects = loadRedirects();
+  assert.ok(redirects.length >= 11);
+  for (const redirect of redirects) {
+    assert.match(redirect.from, /^\/produto\/[^/]+\/$/);
+    assert.match(redirect.to, /^\/produto\/[^/]+\/$/);
+    const source = read(`${redirect.from.slice(1)}index.html`);
+    assert.match(source, new RegExp(`canonical" href="https://cabidedamoda\\.com\\.br${redirect.to}`));
+    assert.match(source, new RegExp(`location\\.replace\\(\\"https://cabidedamoda\\.com\\.br${redirect.to}`));
+  }
+  assert.equal(redirects.find((item) => item.from.includes("regata-verde-canelada-r01"))?.to, "/produto/regata-viscolycra-p-r01-regata-01-p/");
 });
 
 test("cada produto tem página estática, canonical e imagem principal", () => {

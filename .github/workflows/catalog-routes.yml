@@ -1,0 +1,32 @@
+name: Atualizar rotas do catálogo
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  generate-routes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o catálogo
+        uses: actions/checkout@v4
+
+      - name: Gerar sitemap e redirects
+        run: |
+          node scripts/generate-sitemap.js
+          node scripts/generate-redirects.js
+
+      - name: Publicar arquivos gerados
+        run: |
+          if git diff --quiet -- sitemap.xml redirects.json produto; then
+            echo "Nenhuma rota gerada mudou."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sitemap.xml redirects.json produto
+          git commit -m "Atualizar rotas do catálogo"
+          git push
