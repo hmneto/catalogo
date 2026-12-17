@@ -215,12 +215,22 @@ test("o vídeo da R09 está ligado às visualizações do catálogo", () => {
     "imagens/regatas/regata-12-p-3.jpg",
     "imagens/regatas/regata-12-p-4.jpg",
   ]));
+  const r13 = regatas.find((product) => product.name.endsWith("R13"));
+  assert.equal(r13.video, "videos/regatas/regata-r13-giro-360-pacote-v3-sem-audio.mp4");
+  assert.equal(exists(r13.video), true);
+  assert.deepEqual(JSON.stringify(r13.images), JSON.stringify([
+    "imagens/regatas/regata-13-gg-simulacao-1.jpg",
+    "imagens/regatas/regata-13-gg-simulacao-2.jpg",
+    "imagens/regatas/regata-13-gg-simulacao-3.jpg",
+    "imagens/regatas/regata-13-gg-simulacao-4.jpg",
+  ]));
   assert.match(read("product.js"), /video\.loop = true/);
   assert.match(read("product.js"), /video\.muted = true/);
   assert.match(read("product.js"), /product-page__thumb--video/);
   assert.match(read("product.js"), /regata-r07-giro-360-pacote-sem-audio\.mp4/);
   assert.match(read("product.js"), /regata-r10-giro-360-pacote-sem-audio\.mp4/);
   assert.match(read("product.js"), /regata-r12-giro-360-pacote-sem-audio\.mp4/);
+  assert.match(read("product.js"), /regata-r13-giro-360-pacote-v3-sem-audio\.mp4/);
   assert.match(read("app.js"), /detailVideo/);
   assert.match(read("app.js"), /detail-modal__thumb--video/);
   assert.match(read("index.html"), /id="detailVideo"[^>]*loop[^>]*muted/);
