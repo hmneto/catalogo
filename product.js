@@ -19,6 +19,7 @@
   const storyboardImages = {
     R07: "regata-07-gg-simulacao.png",
     R04: "regata-04-p.jpg",
+    R05: "regata-05-g-simulacao.png",
     R09: "regata-09-p.jpg",
     R10: "regata-10-p.jpg",
     R12: "regata-12-p.jpg",
@@ -35,6 +36,7 @@
   const videoSources = {
     R07: "../../videos/regatas/regata-r07-giro-360-pacote-sem-audio.mp4",
     R04: "../../videos/regatas/regata-r04-giro-360-pacote-sem-audio.mp4",
+    R05: "../../videos/regatas/regata-r05-giro-360-pacote-sem-audio.mp4",
     R09: "../../videos/regatas/regata-r09-giro-360-pacote-sem-audio.mp4",
     R10: "../../videos/regatas/regata-r10-giro-360-pacote-sem-audio.mp4",
     R12: "../../videos/regatas/regata-r12-giro-360-pacote-sem-audio.mp4",

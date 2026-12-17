@@ -206,6 +206,15 @@ test("o vídeo da R09 está ligado às visualizações do catálogo", () => {
     "imagens/regatas/regata-04-p-3.jpg",
     "imagens/regatas/regata-04-p-4.jpg",
   ]));
+  const r05 = regatas.find((product) => product.name.endsWith("R05"));
+  assert.equal(r05.video, "videos/regatas/regata-r05-giro-360-pacote-sem-audio.mp4");
+  assert.equal(exists(r05.video), true);
+  assert.deepEqual(JSON.stringify(r05.images), JSON.stringify([
+    "imagens/regatas/regata-05-g-simulacao-1.jpg",
+    "imagens/regatas/regata-05-g-simulacao-2.jpg",
+    "imagens/regatas/regata-05-g-simulacao-3.jpg",
+    "imagens/regatas/regata-05-g-simulacao-4.jpg",
+  ]));
   const r10 = regatas.find((product) => product.name.endsWith("R10"));
   assert.equal(r10.video, "videos/regatas/regata-r10-giro-360-pacote-sem-audio.mp4");
   assert.equal(exists(r10.video), true);
